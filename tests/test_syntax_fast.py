@@ -3,11 +3,26 @@ from pathlib import Path
 import random
 import subprocess
 import re
+import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 root = Path(__file__).resolve().parents[1]
 out = root / 'test-results' / 'syntax-fast'
 out.mkdir(parents=True, exist_ok=True)
+# Windows and MSYS Python must enable the same reviewed catalog rules.
+catalog = (root/'build/c.nrc').read_bytes().replace(b'\r\n', b'\n')
+tables = []
+for ending, data in [('lf', catalog), ('crlf', catalog.replace(b'\n', b'\r\n'))]:
+    source = out/('catalog-'+ending+'.nrc')
+    target = out/('table-'+ending+'.h')
+    source.write_bytes(data)
+    subprocess.run([sys.executable, str(root/'tools/build_syntax_fast.py'),
+                    str(source), str(target)], cwd=root, check=True,
+                   stdout=subprocess.PIPE)
+    tables.append(target.read_bytes().replace(b'\r\n', b'\n'))
+built_table = (root/'build/syntax_fast_table.h').read_bytes().replace(b'\r\n', b'\n')
+assert tables[0] == tables[1] == built_table, 'Catalog newline formats change rule selection'
+print('PASS syntax generator: LF and CRLF produce identical rule tables', flush=True)
 words = '''bool char double enum float int long short unsigned signed struct union void
 int8_t uint64_t u_int32_t int_fast16_t uint_least64_t int128_t lower_name_t lower2_t
 alignas alignof auto const consteval constexpr constinit extern inline register restrict

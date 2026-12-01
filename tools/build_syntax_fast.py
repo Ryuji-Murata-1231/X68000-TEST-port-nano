@@ -69,7 +69,7 @@ class Parser:
 
 
 def build(source, target):
-    data = source.read_bytes()
+    data = source.read_bytes().replace(b'\r\n', b'\n')
     # Only the reviewed 9.3 rules get prerequisite filters. A changed upstream
     # file can still generate word DFAs, but other expressions fall back.
     reviewed = hashlib.sha256(data).hexdigest() == '8190e602dc27ac3adcb09610b582690557591afa80ad22426570418ccdfb0d97'

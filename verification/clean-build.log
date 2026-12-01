@@ -1,0 +1,471 @@
+python3 tools/build_builtin_syntax.py "/e/NC261202/nano/.deps/sources/nano/nano-9.3/syntax/c.nanorc" build/builtin_syntax.h
+Embedded GNU nano C/C++ syntax (Newlib word boundaries, basic colors)
+python3 tools/prepare.py "/e/NC261202/nano/.deps/sources/nano/nano-9.3" build/src
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/browser.c -o build/browser.o
+build/src/browser.c: In function 'browser_refresh':
+build/src/browser.c:143:68: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+  143 |                                         index < list_length && row < usable_rows; index++) {
+      |                                                                    ^
+build/src/browser.c: In function 'search_filename':
+build/src/browser.c:307:55: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  307 |                                 (breadth(last_search) > COLS / 3) ? "..." : "");
+      |                                                       ^
+build/src/browser.c: In function 'browse':
+build/src/browser.c:526:38: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  526 |                         if (selected >= piles)
+      |                                      ^~
+build/src/browser.c:542:38: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  542 |                         if (selected < piles)
+      |                                      ^
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/chars.c -o build/chars.o
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/color.c -o build/color.o
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/cut.c -o build/cut.o
+build/src/cut.c: In function 'copy_from_buffer':
+build/src/cut.c:457:39: warning: comparison of integer expressions of different signedness: 'ssize_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+  457 |         if (openfile->current->lineno > threshold || ISSET(SOFTWRAP))
+      |                                       ^
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/files.c -o build/files.o
+build/src/files.c: In function 'crop_to_fit':
+build/src/files.c:114:27: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  114 |         if (breadth(name) <= room)
+      |                           ^~
+build/src/files.c: In function 'cancel_the_command':
+build/src/files.c:919:29: warning: unused parameter 'signal' [-Wunused-parameter]
+  919 | void cancel_the_command(int signal)
+      |                         ~~~~^~~~~~
+build/src/files.c: In function 'username_completion':
+build/src/files.c:2355:40: warning: unused parameter 'morsel' [-Wunused-parameter]
+ 2355 | char **username_completion(const char *morsel, size_t length, size_t *num_matches)
+      |                            ~~~~~~~~~~~~^~~~~~
+build/src/files.c:2355:55: warning: unused parameter 'length' [-Wunused-parameter]
+ 2355 | char **username_completion(const char *morsel, size_t length, size_t *num_matches)
+      |                                                ~~~~~~~^~~~~~
+build/src/files.c:2355:71: warning: unused parameter 'num_matches' [-Wunused-parameter]
+ 2355 | char **username_completion(const char *morsel, size_t length, size_t *num_matches)
+      |                                                               ~~~~~~~~^~~~~~~~~~~
+build/src/files.c: In function 'input_tab':
+build/src/files.c:2570:34: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+ 2570 |                 if (longest_name > COLS - 1)
+      |                                  ^
+build/src/files.c:2578:30: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+ 2578 |                 row = (nrows < lastrow) ? lastrow - nrows : 0;
+      |                              ^
+build/src/files.c: At top level:
+build/src/files.c:915:13: warning: 'should_pipe' defined but not used [-Wunused-variable]
+  915 | static bool should_pipe = FALSE;
+      |             ^~~~~~~~~~~
+build/src/files.c:913:14: warning: 'pid_of_sender' defined but not used [-Wunused-variable]
+  913 | static pid_t pid_of_sender = -1;
+      |              ^~~~~~~~~~~~~
+build/src/files.c:911:14: warning: 'pid_of_command' defined but not used [-Wunused-variable]
+  911 | static pid_t pid_of_command = -1;
+      |              ^~~~~~~~~~~~~~
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/global.c -o build/global.o
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/help.c -o build/help.o
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/history.c -o build/history.o
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/move.c -o build/move.o
+build/src/move.c: In function 'do_scroll_left':
+build/src/move.c:698:45: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'ssize_t' {aka 'long int'} [-Wsign-compare]
+  698 |         openfile->brink -= (openfile->brink < tabsize) ? openfile->brink : (tabsize < 2) ? 2 : tabsize;
+      |                                             ^
+build/src/move.c:698:76: warning: operand of '?:' changes signedness from 'long int' to 'size_t' {aka 'long unsigned int'} due to unsignedness of other operand [-Wsign-compare]
+  698 |         openfile->brink -= (openfile->brink < tabsize) ? openfile->brink : (tabsize < 2) ? 2 : tabsize;
+      |                                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+build/src/move.c: In function 'do_scroll_right':
+build/src/move.c:728:29: warning: comparison of integer expressions of different signedness: 'ssize_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+  728 |         while (line->lineno < sill && breadth(line->data) < openfile->brink + CUSHION && line->next)
+      |                             ^
+build/src/move.c:730:26: warning: comparison of integer expressions of different signedness: 'ssize_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+  730 |         if (line->lineno < sill && breadth(line->data) >= openfile->brink + CUSHION)
+      |                          ^
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/nano.c -o build/nano.o
+build/src/nano.c: In function 'make_a_note':
+build/src/nano.c:814:22: warning: unused parameter 'signal' [-Wunused-parameter]
+  814 | void make_a_note(int signal)
+      |                  ~~~~^~~~~~
+build/src/nano.c: In function 'reconnect_and_store_state':
+build/src/nano.c:851:57: warning: suggest braces around empty body in an 'if' statement [-Wempty-body]
+  851 |                 tcgetattr(STDIN_FILENO, &original_state);
+      |                                                         ^
+build/src/nano.c: In function 'set_up_signal_handlers':
+build/src/nano.c:910:16: warning: braces around scalar initializer
+  910 |         struct sigaction deed = {{0}};
+      |                ^~~~~~~~~
+build/src/nano.c:910:16: note: (near initialization for 'deed.sa_handler')
+build/src/nano.c: In function 'handle_hupterm':
+build/src/nano.c:952:25: warning: unused parameter 'signal' [-Wunused-parameter]
+  952 | void handle_hupterm(int signal)
+      |                     ~~~~^~~~~~
+build/src/nano.c: In function 'suspend_nano':
+build/src/nano.c:967:23: warning: unused parameter 'signal' [-Wunused-parameter]
+  967 | void suspend_nano(int signal)
+      |                   ~~~~^~~~~~
+build/src/nano.c: In function 'continue_nano':
+build/src/nano.c:1004:24: warning: unused parameter 'signal' [-Wunused-parameter]
+ 1004 | void continue_nano(int signal)
+      |                    ~~~~^~~~~~
+build/src/nano.c: In function 'block_sigwinch':
+build/src/nano.c:1025:26: warning: unused parameter 'blockit' [-Wunused-parameter]
+ 1025 | void block_sigwinch(bool blockit)
+      |                          ^
+build/src/nano.c: In function 'handle_sigwinch':
+build/src/nano.c:1039:26: warning: unused parameter 'signal' [-Wunused-parameter]
+ 1039 | void handle_sigwinch(int signal)
+      |                      ~~~~^~~~~~
+build/src/nano.c: In function 'get_keycode':
+build/src/nano.c:1243:29: warning: unused parameter 'keyname' [-Wunused-parameter]
+ 1243 | int get_keycode(const char *keyname, const int standard)
+      |                 ~~~~~~~~~~~~^~~~~~~
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/prompt.c -o build/prompt.o
+build/src/prompt.c: In function 'get_statusbar_page_start':
+build/src/prompt.c:339:38: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  339 |         if (column == base || column < COLS - 1)
+      |                                      ^
+build/src/prompt.c:341:23: warning: comparison of integer expressions of different signedness: 'int' and 'long unsigned int' [-Wsign-compare]
+  341 |         else if (COLS > base + 2)
+      |                       ^
+build/src/prompt.c: In function 'draw_the_promptbar':
+build/src/prompt.c:376:70: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  376 |         if (the_page < end_page && base + breadth(answer) - the_page > COLS)
+      |                                                                      ^
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/rcfile.c -o build/rcfile.o
+build/src/rcfile.c: In function 'parse_includes':
+build/src/rcfile.c:995:38: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  995 |                 for (size_t i = 0; i < files.gl_pathc; ++i)
+      |                                      ^
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/search.c -o build/search.o
+build/src/search.c: In function 'search_init':
+build/src/search.c:87:76: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+   87 |                 sprintf(thedefault, " [%s%s]", disp, (breadth(last_search) > COLS / 3) ? "..." : "");
+      |                                                                            ^
+build/src/search.c: In function 'findnextstr':
+build/src/search.c:336:55: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  336 |                 if (united_sidescroll && light_to_col < editwincols - CUSHION)
+      |                                                       ^
+build/src/search.c: In function 'replace_regexp':
+build/src/search.c:465:72: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+  465 |                 if (*given == '\\' && 0 < digit && digit < 10 && digit <= search_regexp.re_nsub) {
+      |                                                                        ^~
+build/src/search.c: In function 'do_replace_loop':
+build/src/search.c:592:63: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  592 |                         if (united_sidescroll && light_to_col < editwincols - CUSHION)
+      |                                                               ^
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/text.c -o build/text.o
+build/src/text.c: In function 'length_of_white':
+build/src/text.c:189:35: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'ssize_t' {aka 'long int'} [-Wsign-compare]
+  189 |                 if (++white_count == tabsize)
+      |                                   ^~
+build/src/text.c: In function 'comment_line':
+build/src/text.c:309:37: warning: operand of '?:' changes signedness from 'long int' to 'size_t' {aka 'long unsigned int'} due to unsignedness of other operand [-Wsign-compare]
+  309 |         size_t pre_len = post_seq ? post_seq++ - comment_seq : comment_seq_len;
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~
+build/src/text.c: In function 'update_undo':
+build/src/text.c:1133:28: warning: unused parameter 'action' [-Wunused-parameter]
+ 1133 | void update_undo(undo_type action)
+      |                  ~~~~~~~~~~^~~~~~
+build/src/text.c: In function 'do_wrap':
+build/src/text.c:1336:55: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'ssize_t' {aka 'long int'} [-Wsign-compare]
+ 1336 |                 while ((rear_x != typed_x || cursor_x >= wrap_loc) &&
+      |                                                       ^~
+build/src/text.c:1349:80: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'ssize_t' {aka 'long int'} [-Wsign-compare]
+ 1349 |         if (openfile->edittop == line && openfile->firstcolumn > 0 && cursor_x >= wrap_loc)
+      |                                                                                ^~
+build/src/text.c:1376:22: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'ssize_t' {aka 'long int'} [-Wsign-compare]
+ 1376 |         if (cursor_x < wrap_loc) {
+      |                      ^
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/utils.c -o build/utils.o
+build/src/utils.c: In function 'strstrwrapper':
+build/src/utils.c:238:52: warning: comparison of integer expressions of different signedness: 'regoff_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+  238 |                         while (regmatches[0].rm_so <= ceiling) {
+      |                                                    ^~
+build/src/utils.c: In function 'get_page_start':
+build/src/utils.c:352:48: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  352 |                                 return (column > editwincols / 2) ? column - editwincols / 2 : 0;
+      |                                                ^
+build/src/utils.c:362:39: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+  362 |         if (column == 0 || column + 2 < editwincols || ISSET(SOFTWRAP))
+      |                                       ^
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c build/src/winio.c -o build/winio.o
+build/src/winio.c: In function 'titlebar':
+build/src/winio.c:2096:63: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+ 2096 |         if (verlen + prefixlen + pathlen + pluglen + statelen <= COLS)
+      |                                                               ^~
+build/src/winio.c:2101:71: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+ 2101 |                 if (verlen + prefixlen + pathlen + pluglen + statelen > COLS)
+      |                                                                       ^
+build/src/winio.c:2104:71: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+ 2104 |                 if (verlen + prefixlen + pathlen + pluglen + statelen > COLS) {
+      |                                                                       ^
+build/src/winio.c:2117:63: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+ 2117 |         if (verlen + prefixlen + pathlen + pluglen + statelen <= COLS) {
+      |                                                               ^~
+build/src/winio.c:2125:42: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+ 2125 |         if (pathlen + pluglen + statelen <= COLS) {
+      |                                          ^~
+build/src/winio.c:2129:33: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+ 2129 |         } else if (5 + statelen <= COLS) {
+      |                                 ^~
+build/src/winio.c:2143:30: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+ 2143 |                 if (statelen < COLS) {
+      |                              ^
+build/src/winio.c:2151:46: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+ 2151 |                 if (statelen > 0 && statelen <= COLS)
+      |                                              ^~
+build/src/winio.c: In function 'minibar':
+build/src/winio.c:2182:28: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+ 2182 |         if (namewidth + 19 > COLS)
+      |                            ^
+build/src/winio.c:2191:31: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+ 2191 |                 if (namewidth > COLS - 2) {
+      |                               ^
+build/src/winio.c:2216:49: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+ 2216 |                 if (namewidth + tallywidth + 11 < COLS)
+      |                                                 ^
+build/src/winio.c:2228:68: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+ 2228 |                 if (namewidth + placewidth + breadth(ranking) + 32 < COLS)
+      |                                                                    ^
+build/src/winio.c:2235:78: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+ 2235 |         if (ISSET(CONSTANT_SHOW) && namewidth + tallywidth + placewidth + 32 < COLS)
+      |                                                                              ^
+build/src/winio.c:2240:65: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+ 2240 |         if (ISSET(CONSTANT_SHOW) && namewidth + tallywidth + 28 < COLS) {
+      |                                                                 ^
+build/src/winio.c:2285:90: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+ 2285 |         if (ISSET(STATEFLAGS) && !successor && namewidth + tallywidth + 14 + 2 * padding < COLS) {
+      |                                                                                          ^
+build/src/winio.c:2291:60: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+ 2291 |         if (openfile->current->has_anchor && namewidth + 7 < COLS)
+      |                                                            ^
+build/src/winio.c:2295:27: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+ 2295 |         if (namewidth + 6 < COLS) {
+      |                           ^
+build/src/winio.c: In function 'draw_row':
+build/src/winio.c:2667:57: warning: comparison of integer expressions of different signedness: 'regoff_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 2667 |                                         if (match.rm_so >= till_x)
+      |                                                         ^~
+build/src/winio.c:2679:57: warning: comparison of integer expressions of different signedness: 'regoff_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 2679 |                                         if (match.rm_eo <= from_x)
+      |                                                         ^~
+build/src/winio.c:2682:57: warning: comparison of integer expressions of different signedness: 'regoff_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 2682 |                                         if (match.rm_so > from_x)
+      |                                                         ^
+build/src/winio.c:2721:52: warning: comparison of integer expressions of different signedness: 'regoff_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 2721 |                                 if (endmatch.rm_eo > from_x) {
+      |                                                    ^
+build/src/winio.c:2740:54: warning: comparison of integer expressions of different signedness: 'regoff_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 2740 |                                 if (startmatch.rm_so > from_x)
+      |                                                      ^
+build/src/winio.c:2752:60: warning: comparison of integer expressions of different signedness: 'regoff_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 2752 |                                         if (endmatch.rm_eo > from_x && endmatch.rm_eo > startmatch.rm_so) {
+      |                                                            ^
+build/src/winio.c:2786:27: warning: comparison of integer expressions of different signedness: 'ssize_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 2786 |         if (stripe_column > from_col && !inhelp &&
+      |                           ^
+build/src/winio.c:2787:78: warning: comparison of integer expressions of different signedness: 'ssize_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 2787 |                                         (sequel_column == 0 || stripe_column <= sequel_column) &&
+      |                                                                              ^~
+build/src/winio.c:2788:55: warning: comparison of integer expressions of different signedness: 'ssize_t' {aka 'long int'} and 'long unsigned int' [-Wsign-compare]
+ 2788 |                                         stripe_column <= from_col + editwincols) {
+      |                                                       ^~
+build/src/winio.c: In function 'go_back_chunks':
+build/src/winio.c:2997:35: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+ 2997 |                         if (chunk >= i)
+      |                                   ^~
+build/src/winio.c: In function 'less_than_a_screenful':
+build/src/winio.c:3071:55: warning: comparison of integer expressions of different signedness: 'ssize_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 3071 |                 return (rows_left > 0 || line->lineno < was_lineno ||
+      |                                                       ^
+build/src/winio.c:3072:47: warning: comparison of integer expressions of different signedness: 'ssize_t' {aka 'long int'} and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 3072 |                                 (line->lineno == was_lineno && leftedge <= was_leftedge));
+      |                                               ^~
+build/src/winio.c:3075:64: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+ 3075 |                 return (openfile->current->lineno - was_lineno < editwinrows);
+      |                                                                ^
+build/src/winio.c: In function 'parse_kbinput':
+build/src/winio.c:1291:36: warning: this statement may fall through [-Wimplicit-fallthrough=]
+ 1291 |                         shift_held = TRUE;
+build/src/winio.c:1292:17: note: here
+ 1292 |                 case KEY_A1:    /* Home (7) on keypad with NumLock off. */
+      |                 ^~~~
+build/src/winio.c:1298:36: warning: this statement may fall through [-Wimplicit-fallthrough=]
+ 1298 |                         shift_held = TRUE;
+build/src/winio.c:1299:17: note: here
+ 1299 |                 case KEY_C1:    /* End (1) on keypad with NumLock off. */
+      |                 ^~~~
+build/src/winio.c:1310:36: warning: this statement may fall through [-Wimplicit-fallthrough=]
+ 1310 |                         shift_held = TRUE;
+build/src/winio.c:1312:17: note: here
+ 1312 |                 case KEY_A3:    /* PageUp (9) on keypad with NumLock off. */
+      |                 ^~~~
+build/src/winio.c:1319:36: warning: this statement may fall through [-Wimplicit-fallthrough=]
+ 1319 |                         shift_held = TRUE;
+build/src/winio.c:1321:17: note: here
+ 1321 |                 case KEY_C3:    /* PageDown (3) on keypad with NumLock off. */
+      |                 ^~~~
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c port/curses.c -o build/curses.o
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c port/text_vram.c -o build/text_vram.o
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c port/compat.c -o build/compat.o
+python3 tools/build_catalog.py "/e/NC261202/nano/.deps/sources/nano/nano-9.3/po/ja.po" build/ja_messages.h
+Compiled 656 Japanese messages as CP932
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -Ibuild -m68000 -O2 -g -Wall -Wextra -c port/i18n.c -o build/i18n.o
+python3 tools/build_syntax_fast.py build/c.nrc build/syntax_fast_table.h
+C syntax DFA: 11 word rules, 0 directive rules, 398 states, 52 character classes
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c port/syntax_fast.c -o build/syntax_fast.o
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c port/lockname.c -o build/lockname.o
+python3 tools/prepare_regex.py "/e/NC261202/nano/.deps/sources/newlib-nano-posix" build/posix
+m68k-xelf-gcc -DNDEBUG -D_GNU_SOURCE -D_POSIX2_RE_DUP_MAX=255 -Dlstat=stat -m68000 -O2 -g -Wall -Wextra -Ibuild/posix -c build/posix/regcomp.c -o build/posix-regcomp.o
+build/posix/regcomp.c: In function 'freeset':
+build/posix/regcomp.c:1252:23: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 1252 |         for (i = 0; i < css; i++)
+      |                       ^
+build/posix/regcomp.c: In function 'freezeset':
+build/posix/regcomp.c:1283:39: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 1283 |                         for (i = 0; i < css; i++)
+      |                                       ^
+build/posix/regcomp.c:1286:31: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 1286 |                         if (i == css)
+      |                               ^~
+build/posix/regcomp.c: In function 'firstch':
+build/posix/regcomp.c:1310:23: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 1310 |         for (i = 0; i < css; i++)
+      |                       ^
+build/posix/regcomp.c: In function 'nch':
+build/posix/regcomp.c:1330:23: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+ 1330 |         for (i = 0; i < css; i++)
+      |                       ^
+build/posix/regcomp.c: In function 'mcinvert':
+build/posix/regcomp.c:1432:15: warning: unused parameter 'p' [-Wunused-parameter]
+ 1432 | struct parse *p;
+      |               ^
+build/posix/regcomp.c:1433:7: warning: unused parameter 'cs' [-Wunused-parameter]
+ 1433 | cset *cs;
+      |       ^~
+build/posix/regcomp.c: In function 'mccase':
+build/posix/regcomp.c:1447:15: warning: unused parameter 'p' [-Wunused-parameter]
+ 1447 | struct parse *p;
+      |               ^
+build/posix/regcomp.c:1448:7: warning: unused parameter 'cs' [-Wunused-parameter]
+ 1448 | cset *cs;
+      |       ^~
+build/posix/regcomp.c: In function 'findmust':
+build/posix/regcomp.c:1735:63: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+ 1735 |                                 if (OP(s) != O_QUEST && OP(s) != O_CH &&
+      |                                                               ^~
+build/posix/regcomp.c:1736:63: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+ 1736 |                                                         OP(s) != OOR2) {
+      |                                                               ^~
+build/posix/regcomp.c:1740:60: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+ 1740 |                         } while (OP(s) != O_QUEST && OP(s) != O_CH);
+      |                                                            ^~
+build/posix/regcomp.c: In function 'altoffset':
+build/posix/regcomp.c:1871:42: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+ 1871 |         while (OP(s) != O_QUEST && OP(s) != O_CH) {
+      |                                          ^~
+build/posix/regcomp.c:1887:63: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+ 1887 |                                 if (OP(s) != O_QUEST && OP(s) != O_CH &&
+      |                                                               ^~
+build/posix/regcomp.c:1888:63: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+ 1888 |                                                         OP(s) != OOR2)
+      |                                                               ^~
+build/posix/regcomp.c:1890:60: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+ 1890 |                         } while (OP(s) != O_QUEST && OP(s) != O_CH);
+      |                                                            ^~
+build/posix/regcomp.c:1897:28: warning: this statement may fall through [-Wimplicit-fallthrough=]
+ 1897 |                         if (mccs)
+      |                            ^
+build/posix/regcomp.c:1899:17: note: here
+ 1899 |                 case OCHAR:
+      |                 ^~~~
+m68k-xelf-gcc -DNDEBUG -D_GNU_SOURCE -D_POSIX2_RE_DUP_MAX=255 -Dlstat=stat -m68000 -O2 -g -Wall -Wextra -Ibuild/posix -c build/posix/regexec.c -o build/posix-regexec.o
+In file included from build/posix/regexec.c:90:
+build/posix/engine.c: In function 'smatcher':
+build/posix/engine.c:269:31: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+  269 |                 for (i = 1; i <= m->g->nsub; i++)
+      |                               ^~
+build/posix/engine.c:326:31: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+  326 |                 for (i = 1; i < nmatch; i++)
+      |                               ^
+build/posix/engine.c:327:31: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+  327 |                         if (i <= m->g->nsub)
+      |                               ^~
+build/posix/engine.c: In function 'sdissect':
+build/posix/engine.c:386:52: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+  386 |                         while (OP(m->g->strip[es]) != O_CH)
+      |                                                    ^~
+build/posix/engine.c:500:59: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+  500 |                                 if (OP(m->g->strip[esub]) == OOR2)
+      |                                                           ^~
+build/posix/engine.c: In function 'sbackref':
+build/posix/engine.c:629:58: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+  629 |                         } while (OP(s = m->g->strip[ss]) != O_CH);
+      |                                                          ^~
+build/posix/engine.c:660:40: warning: comparison of integer expressions of different signedness: 'sop' {aka 'long unsigned int'} and 'long int' [-Wsign-compare]
+  660 |                 while (m->g->strip[ss] != SOP(O_BACK, i))
+      |                                        ^~
+build/posix/engine.c:696:51: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+  696 |                         if (OP(m->g->strip[esub]) == O_CH)
+      |                                                   ^~
+build/posix/engine.c:702:51: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+  702 |                         if (OP(m->g->strip[esub]) == OOR2)
+      |                                                   ^~
+build/posix/engine.c: In function 'sfast':
+build/posix/engine.c:763:52: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+  763 |         int word_start = (OP(m->g->strip[startst]) == OBOW);
+      |                                                    ^~
+build/posix/engine.c: In function 'sstep':
+build/posix/engine.c:1048:75: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+ 1048 |                                                 OP(s = g->strip[pc+look]) != O_CH;
+      |                                                                           ^~
+build/posix/engine.c:1056:54: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+ 1056 |                         if (OP(g->strip[pc+OPND(s)]) != O_CH) {
+      |                                                      ^~
+In file included from build/posix/regexec.c:139:
+build/posix/engine.c: In function 'lmatcher':
+build/posix/engine.c:269:31: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+  269 |                 for (i = 1; i <= m->g->nsub; i++)
+      |                               ^~
+build/posix/engine.c:326:31: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+  326 |                 for (i = 1; i < nmatch; i++)
+      |                               ^
+build/posix/engine.c:327:31: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]
+  327 |                         if (i <= m->g->nsub)
+      |                               ^~
+build/posix/engine.c: In function 'ldissect':
+build/posix/engine.c:386:52: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+  386 |                         while (OP(m->g->strip[es]) != O_CH)
+      |                                                    ^~
+build/posix/engine.c:500:59: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+  500 |                                 if (OP(m->g->strip[esub]) == OOR2)
+      |                                                           ^~
+build/posix/engine.c: In function 'lbackref':
+build/posix/engine.c:629:58: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+  629 |                         } while (OP(s = m->g->strip[ss]) != O_CH);
+      |                                                          ^~
+build/posix/engine.c:660:40: warning: comparison of integer expressions of different signedness: 'sop' {aka 'long unsigned int'} and 'long int' [-Wsign-compare]
+  660 |                 while (m->g->strip[ss] != SOP(O_BACK, i))
+      |                                        ^~
+build/posix/engine.c:696:51: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+  696 |                         if (OP(m->g->strip[esub]) == O_CH)
+      |                                                   ^~
+build/posix/engine.c:702:51: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+  702 |                         if (OP(m->g->strip[esub]) == OOR2)
+      |                                                   ^~
+build/posix/engine.c: In function 'lfast':
+build/posix/engine.c:763:52: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+  763 |         int word_start = (OP(m->g->strip[startst]) == OBOW);
+      |                                                    ^~
+build/posix/engine.c: In function 'lstep':
+build/posix/engine.c:1048:75: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+ 1048 |                                                 OP(s = g->strip[pc+look]) != O_CH;
+      |                                                                           ^~
+build/posix/engine.c:1056:54: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'long int' [-Wsign-compare]
+ 1056 |                         if (OP(g->strip[pc+OPND(s)]) != O_CH) {
+      |                                                      ^~
+build/posix/regexec.c: In function 'regexec':
+build/posix/regexec.c:178:24: warning: comparison of integer expressions of different signedness: 'sopno' {aka 'long int'} and 'long unsigned int' [-Wsign-compare]
+  178 |         if (g->nstates <= CHAR_BIT*sizeof(states1) && !(eflags&REG_LARGE))
+      |                        ^~
+m68k-xelf-gcc -DNDEBUG -D_GNU_SOURCE -D_POSIX2_RE_DUP_MAX=255 -Dlstat=stat -m68000 -O2 -g -Wall -Wextra -Ibuild/posix -c build/posix/regerror.c -o build/posix-regerror.o
+m68k-xelf-gcc -DNDEBUG -D_GNU_SOURCE -D_POSIX2_RE_DUP_MAX=255 -Dlstat=stat -m68000 -O2 -g -Wall -Wextra -Ibuild/posix -c build/posix/regfree.c -o build/posix-regfree.o
+m68k-xelf-gcc -DNDEBUG -D_GNU_SOURCE -D_POSIX2_RE_DUP_MAX=255 -Dlstat=stat -m68000 -O2 -g -Wall -Wextra -Ibuild/posix -c build/posix/glob.c -o build/posix-glob.o
+m68k-xelf-gcc -m68000 -O2 -g -Wall -Wextra -Wl,-Map,nano.map -o nano.x build/browser.o build/chars.o build/color.o build/cut.o build/files.o build/global.o build/help.o build/history.o build/move.o build/nano.o build/prompt.o build/rcfile.o build/search.o build/text.o build/utils.o build/winio.o build/curses.o build/text_vram.o build/compat.o build/i18n.o build/syntax_fast.o build/lockname.o build/posix-regcomp.o build/posix-regexec.o build/posix-regerror.o build/posix-regfree.o build/posix-glob.o

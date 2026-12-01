@@ -1,0 +1,4 @@
+/e/NC261202/nano/tools/run68.exe '.\nano.x' --version
+ GNU nano, version 9.3
+ (C) 2026 the Free Software Foundation and various contributors
+ Compiled options: --disable-extra --disable-formatter --disable-libmagic --disable-linter --disable-mouse --disable-speller --disable-utf8

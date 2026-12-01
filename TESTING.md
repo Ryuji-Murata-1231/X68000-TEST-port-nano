@@ -1,5 +1,36 @@
 # 検証記録
 
+## README手順のクリーンビルド検証（2026-12-02）
+
+MSYS2とelf2x68kの導入済みツールだけを使い、GitHubから新規チェックアウトしました。
+空のHOME、限定したPATH、`env -i` と `bash --noprofile --norc` を使用し、
+専用の `env.sh` や `x68.ps1` は読み込んでいません。
+既存のソースディレクトリ・ビルド成果物・修正済みrun68.exeも流用していません。
+検証先は短いASCIIパスで、依存ソースはそのチェックアウトの `.deps` に展開しました。
+Windows自体やツールチェーンの新規インストールの検証は含みません。
+
+README記載のソース展開、`make ROOT="$X68_ROOT"`、run68xの初回ビルド、
+`make run ARGS="sample.txt"`、`make deploy`、`make test` を確認しました。
+対話型エディタの起動検査だけは、NANO_KEYFILEでCtrl+Xを与えて自動終了させています。
+配備先のnano.xと設定例は生成元と全バイトが一致しました。
+
+検証中に以下の2点を修正しました。
+
+- make runではWindows用run68xへ `'.\nano.x'` を渡します。
+  `nano.x` や `./nano.x` では、今回のMSYS2環境で実行ファイルを発見できませんでした。
+- Windows版Pythonで生成した構文定義はCRLFになるため、ジェネレータの照合前にLFへ正規化します。
+  これにより指令・文字列の高速化も有効になります。
+  LF版とCRLF版から同じ構文テーブルが生成される検査を追加しました。
+
+日本語を含む深いホストパスでは、run68xのHuman68kパス変換が失敗する場合も確認しました。
+READMEには短いASCIIパスを使う条件を追記しています。
+既存のMSYS2ではWindows版Pythonが優先されるシェル構成でも動作することを検証対象にしました。
+この構成でmake test全体が通過し、改行修正後の構文照合・構文編集・構文表示・削除テストも通過しました。
+修正後に再度make runとmake deployを確認し、生成されたnano.xは配布版と同じSHA-256
+`496010bfb2e61ad658cb825b5fecee404b89f18a9d85870750edb22c6cde14ab` でした。
+ログは `verification/clean-build.log`、`clean-test.log`、
+`clean-final-test.log`、`clean-final-run.log`、`clean-final-deploy.log` に保存しています。
+
 ## run68xでの保存末尾欠落を修正（2026-12-02）
 
 原因はrun68xの `src/line_b.c` にあるCMPA.W命令の条件コード更新でした。

@@ -51,7 +51,7 @@ build/posix-%.o: build/posix/%.c build/posix/.prepared build/.prepared Makefile
 nano.x: $(OBJECTS)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(OBJECTS)
 run: nano.x tools/run68.exe
-	$(RUN68) nano.x $(ARGS)
+	$(RUN68) '.\nano.x' $(ARGS)
 tools/run68.exe: tools/build_run68.py
 	PATH=/mingw64/bin:/usr/bin $(PYTHON) tools/build_run68.py "$(ROOT)/sources/run68x-nano"
 deploy: nano.x

@@ -41,7 +41,7 @@
   },
   "syntax_fast": {
     "generator": "tools/build_syntax_fast.py",
-    "generator_sha256": "8716b93c63212554e7b8611bd0f7d84adcf14264a22ce6b82239f66dbe78e499",
+    "generator_sha256": "dfbbd75a25d4da40fef16f13e0e171384569691f840b9d99052adad9f009ad90",
     "table_sha256": "d54cdf5c79a70094e8b991800c8893995080a5f7b1a7387120c54754ccdfeb17",
     "matcher_sha256": "6da4c01d2981d63280533aaebf7a04ed248bbecc03e6513029cc3da459cdee7a",
     "baseline_sha256": "faf021763b84eb5c4b356d43e657f7824e68fe2c0fc108f85e19423168d98ca6",

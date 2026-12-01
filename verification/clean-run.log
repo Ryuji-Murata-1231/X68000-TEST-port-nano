@@ -1,0 +1,6 @@
+PATH=/mingw64/bin:/usr/bin python3 tools/build_run68.py "/e/NC261202/nano/.deps/sources/run68x-nano"
+Built tools/run68.exe (isolated run68x with DOS/console/CMPA fixes)
+/e/NC261202/nano/tools/run68.exe '.\nano.x' --version
+ GNU nano, version 9.3
+ (C) 2026 the Free Software Foundation and various contributors
+ Compiled options: --disable-extra --disable-formatter --disable-libmagic --disable-linter --disable-mouse --disable-speller --disable-utf8

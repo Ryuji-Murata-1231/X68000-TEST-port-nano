@@ -23,14 +23,16 @@ elf2x68k付属のセットアップ手順を完了し、ツールチェーンの
 `make --version`、`python3 --version` を実行できる状態にします。
 確認済みのツールチェーンはelf2x68k MinGW64 20261024 / GCC 13.5.0です。
 
-空白を含まない任意の作業パスで、次のコマンドを実行します。
+run68xでの実行・テストには、空白を含まない短いASCIIの作業パス
+（例 `/c/work`）を使用してください。日本語や長いディレクトリ名を含むパスでは、
+run68xがHuman68k形式に変換できず、起動やファイルアクセスに失敗する場合があります。
 `X68_ROOT` は依存ソースと配備先を置くディレクトリです。
 この例ではチェックアウト内の `.deps` にまとめます。
 別の場所を使用する場合は、`X68_ROOT` にその場所のMSYS2形式の絶対パスを設定してください。
 
 ```sh
-git clone https://github.com/Ryuji-Murata-1231/X68000-TEST-port-nano.git
-cd X68000-TEST-port-nano
+git clone https://github.com/Ryuji-Murata-1231/X68000-TEST-port-nano.git nano
+cd nano
 export X68_ROOT="$PWD/.deps"
 
 # 同梱元ソースを展開し、配備用ディレクトリを作成

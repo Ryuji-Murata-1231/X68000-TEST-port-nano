@@ -1,0 +1,77 @@
+python3 tools/build_syntax_fast.py build/c.nrc build/syntax_fast_table.h
+C syntax DFA: 11 word rules, 2 directive rules, 436 states, 52 character classes
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -c port/syntax_fast.c -o build/syntax_fast.o
+m68k-xelf-gcc -m68000 -O2 -g -Wall -Wextra -Wl,-Map,nano.map -o nano.x build/browser.o build/chars.o build/color.o build/cut.o build/files.o build/global.o build/help.o build/history.o build/move.o build/nano.o build/prompt.o build/rcfile.o build/search.o build/text.o build/utils.o build/winio.o build/curses.o build/text_vram.o build/compat.o build/i18n.o build/syntax_fast.o build/lockname.o build/posix-regcomp.o build/posix-regexec.o build/posix-regerror.o build/posix-regfree.o build/posix-glob.o
+python3 tests/test_syntax_fast.py
+PASS syntax generator: LF and CRLF produce identical rule tables
+PASS mutable line: 5750 comparisons across 25 edits, rule orders, offsets and flags
+rule 02: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 01: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 00: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 05: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 04: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 06: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 07: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 08: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 09: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 11: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 10: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 03: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 12: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 15: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 14: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 16: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 19: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 20: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 17: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 21: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 13: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 22: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 18: PASS syntax regex: 19800 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+PASS all 23 C expressions against target Newlib regex
+m68k-xelf-gcc -DHAVE_CONFIG_H -I. -Iport -Ibuild/src -Ibuild -m68000 -O2 -g -Wall -Wextra -DX68_SYNTAX_REFERENCE -c port/syntax_fast.c -o test-results/syntax-reference.o
+m68k-xelf-gcc -m68000 -O2 -g -Wall -Wextra -o test-results/nano-reference.x build/browser.o build/chars.o build/color.o build/cut.o build/files.o build/global.o build/help.o build/history.o build/move.o build/nano.o build/prompt.o build/rcfile.o build/search.o build/text.o build/utils.o build/winio.o build/curses.o build/text_vram.o build/compat.o build/i18n.o build/lockname.o build/posix-regcomp.o build/posix-regexec.o build/posix-regerror.o build/posix-regfree.o build/posix-glob.o test-results/syntax-reference.o
+python3 tests/test_syntax_edits.py "/e/NC261202/nano/test-results/nano-reference.x"
+PASS syntax edit display/data add-comment
+PASS syntax edit display/data cut-comment-undo-redo
+PASS syntax edit display/data preprocessor
+PASS syntax edit display/data keywords
+PASS syntax edit display/data cp932
+PASS syntax edit display/data horizontal
+PASS syntax edit display/data softwrap
+PASS syntax edit display/data custom-icolor
+PASS syntax edit display/data extended
+python3 tests/test_syntax.py
+PASS syntax extension sample.c
+PASS syntax extension SAMPLE.C
+PASS syntax extension sample.h
+PASS syntax extension SAMPLE.H
+PASS syntax extension sample.cpp
+PASS syntax extension SAMPLE.CPP
+PASS syntax extension sample.cc
+PASS syntax extension sample.cxx
+PASS syntax with -I and no external configuration
+PASS syntax with Japanese UI
+PASS NO_COLOR retains source highlighting
+PASS explicit -Y c
+PASS syntax plain-text
+PASS syntax disabled
+PASS user syntax overrides built-in syntax
+PASS extendsyntax augments built-in syntax
+PASS plain buffer has no leftover syntax color
+python3 tests/test_backspace.py
+PASS left-backspace: refresh old=2 new=1; colors/data identical
+PASS left-delete: refresh old=2 new=1; colors/data identical
+PASS eight-pairs: refresh old=9 new=1; colors/data identical
+PASS middle: refresh old=1 new=1; colors/data identical
+PASS comment-open: refresh old=2 new=2; colors/data identical
+PASS comment-add: refresh old=4 new=4; colors/data identical
+PASS comment-close: refresh old=2 new=2; colors/data identical
+PASS preprocessor: refresh old=2 new=2; colors/data identical
+PASS join-lines: refresh old=2 new=2; colors/data identical
+PASS horizontal: refresh old=1 new=1; colors/data identical
+PASS pan-left: refresh old=4 new=4; colors/data identical
+PASS tab: refresh old=2 new=1; colors/data identical
+PASS softwrap: refresh old=1 new=1; colors/data identical
+PASS cp932: refresh old=2 new=1; colors/data identical
+PASS undo-redo: refresh old=4 new=3; colors/data identical
