@@ -1,5 +1,7 @@
 # GNU nano 9.3 for X68000 / Human68k
 
+[実行ファイルZIPをダウンロード（v9.3-x68k.1）](https://github.com/Ryuji-Murata-1231/X68000-TEST-port-nano/releases/download/v9.3-x68k.1/nano-9.3-x68k.1-human68k.zip)
+
 公開版の導入方法とソースからの再ビルド手順は [RELEASE.md](RELEASE.md) を参照してください。
 
 GNU nano 9.3 のソース本体を elf2x68k Newlib に移植したテキストエディタです。
