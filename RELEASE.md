@@ -21,19 +21,23 @@ run68xのライセンスは `tools/run68-LICENCE` に含まれます。
 
 リポジトリの `vendor` にビルド時に使ったnano 9.3、NewlibのPOSIXソース、
 run68xの元ソースを同梱しています。修正は `port` と `tools` に含まれます。
-elf2x68k MinGW64 20261024、MSYS2のMake・Python・GCC・CMakeを使用します。
-既存のX68000開発シェルでプロジェクトのディレクトリに移動して実行します。
+WindowsのMSYS2 MinGW64シェルで、elf2x68kのNewlibツールチェーン、
+Make・Python 3・MinGW64 GCC・tarを使用します。
+ツールチェーンをPATHへ追加し、チェックアウトしたディレクトリで実行します。
 
 ```sh
-bash tools/restore_sources.sh /e/X68_DEV
-make ROOT=/e/X68_DEV
-make run
-make deploy
+export X68_ROOT="$PWD/.deps"
+bash tools/restore_sources.sh "$X68_ROOT"
+mkdir -p "$X68_ROOT/shared"
+make ROOT="$X68_ROOT"
+make ROOT="$X68_ROOT" run
+make ROOT="$X68_ROOT" deploy
 ```
 
 `make run` はWindows用run68xをビルドして使用します。
 コンパイラは `m68k-xelf-gcc`、68000向けのNewlib環境です。
 開発シェルとエミュレータの設定は各利用環境で用意してください。
+必要なコマンドやパスの条件はREADME.mdの「ビルドと実行」を参照してください。
 
 ## 検証結果と制限
 

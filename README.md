@@ -12,24 +12,50 @@ GNU nano 9.3 のソース本体を elf2x68k Newlib に移植したテキスト�
 
 ## ビルドと実行
 
-PowerShell から既存の開発シェルを使用します。
+WindowsのMSYS2 MinGW64シェルでビルドします。次のツールを用意してください。
 
-```powershell
-& E:\X68_DEV\scripts\x68.ps1 'cd /e/X68_DEV/projects/nano && make'
-& E:\X68_DEV\scripts\x68.ps1 'cd /e/X68_DEV/projects/nano && make run'
-& E:\X68_DEV\scripts\x68.ps1 'cd /e/X68_DEV/projects/nano && make run ARGS="sample.txt"'
-& E:\X68_DEV\scripts\x68.ps1 'cd /e/X68_DEV/projects/nano && make deploy'
-& E:\X68_DEV\scripts\x68.ps1 'cd /e/X68_DEV/projects/nano && make test'
+- elf2x68kのNewlib対応クロスツールチェーン（`m68k-xelf-gcc`）。
+- GNU Make、Python 3（`python3`）、Git、tar、xz、gzip。
+- Windows用run68xのビルドとホストテスト用のMinGW64 GCC（`/mingw64/bin/gcc`）。
+
+elf2x68k付属のセットアップ手順を完了し、ツールチェーンの `bin` を
+`PATH` に追加してください。シェル上で `m68k-xelf-gcc --version`、
+`make --version`、`python3 --version` を実行できる状態にします。
+確認済みのツールチェーンはelf2x68k MinGW64 20261024 / GCC 13.5.0です。
+
+空白を含まない任意の作業パスで、次のコマンドを実行します。
+`X68_ROOT` は依存ソースと配備先を置くディレクトリです。
+この例ではチェックアウト内の `.deps` にまとめます。
+別の場所を使用する場合は、`X68_ROOT` にその場所のMSYS2形式の絶対パスを設定してください。
+
+```sh
+git clone https://github.com/Ryuji-Murata-1231/X68000-TEST-port-nano.git
+cd X68000-TEST-port-nano
+export X68_ROOT="$PWD/.deps"
+
+# 同梱元ソースを展開し、配備用ディレクトリを作成
+bash tools/restore_sources.sh "$X68_ROOT"
+mkdir -p "$X68_ROOT/shared"
+
+make ROOT="$X68_ROOT"
+make ROOT="$X68_ROOT" run ARGS="sample.txt"
+make ROOT="$X68_ROOT" deploy
+make ROOT="$X68_ROOT" test
 ```
+
+各make呼び出しに `ROOT="$X68_ROOT"` を指定します。
+ROOT配下には `sources/nano/nano-9.3`、`sources/newlib-nano-posix`、
+`sources/run68x-nano` が展開されます。実行ファイルやオブジェクトはチェックアウト側に生成されます。
 
 - `make`: `nano.x` とデバッグ用 `nano.x.elf` をビルド。
 - `make run`: プロジェクト専用の修正版 run68x (`tools/run68.exe`) で起動。
-- `make deploy`: `E:\X68_DEV\shared\nano.x` にコピー。`ETC\NANORC` がなければ設定例も配置し、既存設定は保持。
+- `make deploy`: `$X68_ROOT/shared/nano.x` にコピー。`ETC/NANORC` がなければ設定例も配置し、既存設定は保持。
 - `make test`: run68x 上の編集結果をバイト単位で検証。ログは `test-results/`。
 - `make test-cmpa`: run68xのアドレス比較命令のフラグを検証。
 - `make clean`: 生成ソース、オブジェクト、nano のビルド成果物を削除。
 
-XM6 / Human68k の共有ドライブ A: では `A:\NANO ファイル名` で起動します。
+実機へは生成した `nano.x` を転送します。XM6等では `$X68_ROOT/shared` を共有ドライブに割り当てます。
+Human68k の共有ドライブを A: に割り当てた場合は `A:\NANO ファイル名` で起動します。
 初期設定を無視する場合は `A:\NANO -I ファイル名`。
 Human68k の `FILES` が `.` のエントリを返さないため、現在のディレクトリの
 存在確認には絶対パスを使用します。「作業ディレクトリがなくなりました」という
@@ -40,8 +66,8 @@ LF と CRLF を読み込み、元の形式で保存します。新規ファイ�
 ## 設定ファイル
 
 起動時に、現在のドライブのルートにある `/etc/nanorc` を自動で読み込みます。
-現在のXM6環境では Human68k 側の `A:\ETC\NANORC`、Windows 側の
-`E:\X68_DEV\shared\ETC\NANORC` です。サブディレクトリから起動しても同じ場所を参照します。
+`$X68_ROOT/shared` をA:として共有した場合は Human68k 側の `A:\ETC\NANORC`、
+ホスト側の `$X68_ROOT/shared/ETC/NANORC` です。サブディレクトリから起動しても同じ場所を参照します。
 別のドライブから起動した場合は、そのドライブの `/etc/nanorc` を参照します。
 
 `make deploy` は、ファイルがなければプロジェクトの `nanorc` を設定例として配置します。
@@ -64,8 +90,8 @@ XDG形式のパスは設定ファイルの探索先に使用しません。
 
 検索・置換などの履歴は、**環境変数 `HOME` が指すディレクトリ**の
 `etc/nano_history` に保存します。`HOME` という名前の固定ディレクトリではありません。
-`HOME=A:\` なら `A:\etc\nano_history`（Windows側では
-`E:\X68_DEV\shared\etc\nano_history`）、`HOME=A:\USER` なら
+`HOME=A:\` なら `A:\etc\nano_history`（A:を上記の共有先にした場合、ホスト側では
+`$X68_ROOT/shared/etc/nano_history`）、`HOME=A:\USER` なら
 `A:\USER\etc\nano_history` です。`XDG_DATA_HOME` による保存先変更は行いません。
 
 履歴保存を有効にするには、`/etc/nanorc` に次の設定を記載します。
@@ -306,7 +332,7 @@ OSによる強制停止や例外で終了処理を実行できなかった場合
 取得日: 2026-12-01。nano の最新安定版は9.3（2026-10-21公開）です。
 
 - nano: https://nano-editor.org/dist/latest/nano-9.3.tar.xz
-  （`E:\X68_DEV\sources\nano\nano-9.3`、GPL-3.0-or-later）
+  （`$X68_ROOT/sources/nano/nano-9.3`、GPL-3.0-or-later）
 - Newlib の POSIX regex / glob: https://github.com/mirror/newlib-cygwin
   revision `1b7c72fdcc4bde7520407d2d3364146f04fb8312`
   （`sources/newlib-nano-posix`、各ソースの BSD 系許諾条件参照）
@@ -316,7 +342,7 @@ OSによる強制停止や例外で終了処理を実行できなかった場合
 
 `SOURCE-MANIFEST.json` に取得元とハッシュを保存しています。上流ソースは変更せず、
 `tools/prepare.py` が `build/src` に複写して移植差分を適用します。
-再取得は開発シェルから `bash tools/fetch_sources.sh`。
+再取得は開発シェルから `bash tools/fetch_sources.sh "$X68_ROOT"`。
 `port/` が C の Human68k 用実装です。GNU Autotools や curses / terminfo の
 インストールは不要です。GNU Make、Python、ホスト GCC は既存環境を利用しました。
 
