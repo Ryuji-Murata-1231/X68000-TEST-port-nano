@@ -27,6 +27,9 @@
     }
   },
   "run68x": {
+    "local_patch": "tools/build_run68.py",
+    "cmpa_word_fix": "Sign-extend source and update CCR using S_LONG",
+    "cmpa_regression_cases": 162,
     "url": "https://github.com/kg68k/run68x",
     "revision": "fc28826dd795b1f0a3241f0b03fe2353e12e7233",
     "download_url": "https://github.com/kg68k/run68x/archive/refs/heads/main.tar.gz",
@@ -34,7 +37,7 @@
   },
   "binaries": {
     "nano.x": "496010bfb2e61ad658cb825b5fecee404b89f18a9d85870750edb22c6cde14ab",
-    "tools/run68.exe": "31eb2520fd3c4cdcb6638259c36f607cb6dfc86a1054404af38ee2684cc2cecc"
+    "tools/run68.exe": "250ca0cccc8c2be184526ca2fa6b3d358dd77fff5ff24a2d0d7034dbf41adeb4"
   },
   "syntax_fast": {
     "generator": "tools/build_syntax_fast.py",
@@ -51,7 +54,7 @@
     "mutable_comparisons": 5750,
     "string_rule": "Direct leftmost-longest scan for reviewed catalog, embedded newlines use Newlib",
     "logs": ["test-results/C3OLD.LOG", "test-results/C3NEW.LOG", "test-results/C3APP.LOG", "test-results/C3SAVE.LOG"],
-    "verification_limit": "Instrumented backspace test truncates saved data under run68x, reproduced with pre-change matcher; 338-line saves verified equal on Human68k"
+    "verification_limit": "Previous run68x truncation resolved by 32-bit CMPA.W condition-code calculation on 2026-12-02"
   },
   "deletion_refresh": {
     "patch": "tools/prepare.py",

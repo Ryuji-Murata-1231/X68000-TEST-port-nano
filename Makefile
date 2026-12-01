@@ -58,12 +58,17 @@ deploy: nano.x
 	cp nano.x "$(ROOT)/shared/nano.x"
 	@mkdir -p "$(ROOT)/shared/ETC"
 	@if test ! -e "$(ROOT)/shared/ETC/NANORC"; then cp nanorc "$(ROOT)/shared/ETC/NANORC"; fi
-test: nano.x tools/run68.exe test-console test-display test-i18n test-vram test-regex test-syntax-fast test-syntax-edits test-backspace test-history test-locking
+test: nano.x tools/run68.exe test-cmpa test-console test-display test-i18n test-vram test-regex test-syntax-fast test-syntax-edits test-backspace test-history test-locking
 	$(PYTHON) tests/test_port.py
 	$(PYTHON) tests/test_port.py --japanese
 	$(PYTHON) tests/test_syntax.py
 test-syntax: nano.x tools/run68.exe
 	$(PYTHON) tests/test_syntax.py
+.PHONY: test-cmpa
+test-cmpa: tools/run68.exe
+	@mkdir -p test-results
+	$(CC) $(CFLAGS) tests/test_cmpa.c -o test-results/cmpa.x
+	$(RUN68) test-results/cmpa.x
 test-syntax-fast: nano.x tools/run68.exe
 	$(PYTHON) tests/test_syntax_fast.py
 test-results/syntax-reference.o: port/syntax_fast.c port/syntax_fast.h build/syntax_fast_table.h

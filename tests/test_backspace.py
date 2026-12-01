@@ -114,6 +114,10 @@ for index, (name, line, column, edits, args, saved_refreshes, expected_line) in 
     assert outcomes[0][:2] == outcomes[1][:2], (name, 'screen/colors or saved bytes differ')
     if expected_line is not None:
         assert outcomes[1][1].splitlines()[149] == expected_line, name
+        expected_lines = lines.copy()
+        expected_lines[149] = expected_line
+        expected_data = b'\n'.join(expected_lines) + b'\n'
+        assert outcomes[1][1] == expected_data, (name, 'complete saved file differs')
     assert outcomes[0][2]-outcomes[1][2] == saved_refreshes, (name, [o[2] for o in outcomes])
     if name == 'pan-left':
         assert outcomes[1][2] > 1, 'Panning must still refresh the viewport'

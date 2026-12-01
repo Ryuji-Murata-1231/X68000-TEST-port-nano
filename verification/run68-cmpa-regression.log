@@ -1,0 +1,151 @@
+PATH=/mingw64/bin:/usr/bin gcc -O2 -Wall -Wextra -Itests/include -Iport -Ibuild tests/test_console.c port/curses.c port/text_vram.c port/i18n.c -o test-results/consolecheck.exe
+PASS console BREAKCK, Ctrl+C, Human68k 2, F-key labels/input, CP932, full restoration
+PATH=/mingw64/bin:/usr/bin gcc -O2 -Wall -Wextra -Itests/include -Iport -Ibuild tests/test_display.c port/curses.c port/text_vram.c port/i18n.c -o test-results/displaycheck.exe
+PASS immediate display, CP932, deletion, cursor, ANSI 8 colors and background
+PATH=/mingw64/bin:/usr/bin gcc -O2 -Wall -Wextra -Iport -Ibuild tests/test_i18n.c port/i18n.c -o test-results/i18ncheck.exe
+PASS i18n: locale precedence, language lists, CP932, plural forms, fallback
+PATH=/mingw64/bin:/usr/bin gcc -DX68_TEXT_TEST -O2 -Wall -Wextra -Itests/include -Iport -Ibuild tests/test_vram.c port/text_vram.c port/curses.c port/i18n.c -o test-results/vramcheck.exe
+PASS VRAM colors, glyphs, deferred hardware/CPU scroll, margins, overlays, wrap, restoration
+python3 tests/test_regex.py "/e/X68_DEV/sources/newlib-nano-posix"
+PASS regex: original and optimized engines agree on ERE/BRE, captures, backrefs, newline, STARTEND
+python3 tests/test_syntax_fast.py
+PASS mutable line: 5750 comparisons across 25 edits, rule orders, offsets and flags
+rule 02: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 01: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 00: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 05: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 04: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 06: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 07: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 08: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 09: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 11: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 10: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 03: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 12: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 15: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 14: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 16: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 19: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 20: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 17: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 21: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 22: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 13: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+rule 18: PASS syntax regex: 20660 comparisons; 2 accelerated rules/modes; offsets, flags, custom fallback
+PASS all 23 C expressions against target Newlib regex
+m68k-xelf-gcc -m68000 -O2 -g -Wall -Wextra -o test-results/nano-reference.x build/browser.o build/chars.o build/color.o build/cut.o build/files.o build/global.o build/help.o build/history.o build/move.o build/nano.o build/prompt.o build/rcfile.o build/search.o build/text.o build/utils.o build/winio.o build/curses.o build/text_vram.o build/compat.o build/i18n.o build/lockname.o build/posix-regcomp.o build/posix-regexec.o build/posix-regerror.o build/posix-regfree.o build/posix-glob.o test-results/syntax-reference.o
+python3 tests/test_syntax_edits.py "/e/X68_DEV/projects/nano/test-results/nano-reference.x"
+PASS syntax edit display/data add-comment
+PASS syntax edit display/data cut-comment-undo-redo
+PASS syntax edit display/data preprocessor
+PASS syntax edit display/data keywords
+PASS syntax edit display/data cp932
+PASS syntax edit display/data horizontal
+PASS syntax edit display/data softwrap
+PASS syntax edit display/data custom-icolor
+PASS syntax edit display/data extended
+python3 tests/test_history.py
+PASS create HOME/etc and nano_history; exact upstream format
+PASS search history restored with Ctrl+P after restart
+PASS historylog option and persistent search/replacement histories
+PASS unchanged history preserved
+PASS trailing backslash in HOME; XDG_DATA_HOME does not redirect history
+PASS trailing slash in HOME
+PASS CP932 history saved and reloaded
+PASS history remains opt-in
+PASS missing HOME disables persistence without fallback directories
+PASS existing etc file is preserved and reported
+PASS separate filepos_history shares HOME/etc and restores cursor
+PATH=/mingw64/bin:/usr/bin gcc -O2 -Wall -Wextra -Iport tests/test_lock_names.c port/lockname.c -o test-results/locknames.exe
+PASS lock names: 17.3, paths, long names, case aliases, extension collisions, CP932 boundaries
+python3 tests/test_locking.py
+PASS lock create/header/conflict/cleanup sample.c
+PASS lock create/header/conflict/cleanup noext
+PASS lock create/header/conflict/cleanup abcdefghijklmnopqr.cpp
+PASS lock create/header/conflict/cleanup a.c
+PASS lock create/header/conflict/cleanup a_c
+PASS lock create/header/conflict/cleanup a.h
+PASS lock create/header/conflict/cleanup input.swp
+PASS modified marker, cancellation, and case-insensitive alias
+PASS unrelated file with generated lock name is preserved
+PASS set locking enables lock creation and cleanup
+PASS default-disabled and view mode
+PASS create (exit 0)
+PASS crlf (exit 0)
+PASS cut-paste (exit 0)
+PASS undo-redo (exit 0)
+PASS no-final-newline (exit 0)
+PASS sjis-delete (exit 0)
+PASS sjis-insert (exit 0)
+PASS search (exit 0)
+PASS regex (exit 0)
+PASS replace (exit 0)
+PASS help (exit 0)
+PASS truncate (exit 0)
+PASS backup (exit 0)
+PASS nanorc (exit 0)
+PASS multibuffer (exit 0)
+PASS browser (exit 0)
+PASS ctrl-c-main (exit 0)
+PASS ctrl-c-search (exit 0)
+PASS ctrl-c-save (exit 0)
+PASS fkeys-save-exit (exit 0)
+PASS fkeys-search (exit 0)
+PASS fkeys-help (exit 0)
+PASS fkeys-cut-paste (exit 0)
+PASS fkeys-rebind (exit 0)
+PASS locale-lang (exit 0)
+PASS locale-messages (exit 0)
+PASS locale-confirm (exit 0)
+PASS locale-platform (exit 0)
+PASS locale-list (exit 0)
+PASS locale-all-ja (exit 0)
+PASS locale-c (exit 0)
+PASS locale-all-en (exit 0)
+PASS locale-language-en (exit 0)
+PASS locale-unknown (exit 0)
+PASS locale-width-80 (exit 0)
+PASS locale-width-40 (exit 0)
+PASS locale-width-20 (exit 0)
+PASS ja-create (exit 0)
+PASS ja-crlf (exit 0)
+PASS ja-cut-paste (exit 0)
+PASS ja-undo-redo (exit 0)
+PASS ja-no-final-newline (exit 0)
+PASS ja-sjis-delete (exit 0)
+PASS ja-sjis-insert (exit 0)
+PASS ja-search (exit 0)
+PASS ja-regex (exit 0)
+PASS ja-replace (exit 0)
+PASS ja-help (exit 0)
+PASS ja-truncate (exit 0)
+PASS ja-backup (exit 0)
+PASS ja-nanorc (exit 0)
+PASS ja-multibuffer (exit 0)
+PASS ja-browser (exit 0)
+PASS ja-ctrl-c-main (exit 0)
+PASS ja-ctrl-c-search (exit 0)
+PASS ja-ctrl-c-save (exit 0)
+PASS ja-fkeys-save-exit (exit 0)
+PASS ja-fkeys-search (exit 0)
+PASS ja-fkeys-help (exit 0)
+PASS ja-fkeys-cut-paste (exit 0)
+PASS ja-fkeys-rebind (exit 0)
+PASS syntax extension sample.c
+PASS syntax extension SAMPLE.C
+PASS syntax extension sample.h
+PASS syntax extension SAMPLE.H
+PASS syntax extension sample.cpp
+PASS syntax extension SAMPLE.CPP
+PASS syntax extension sample.cc
+PASS syntax extension sample.cxx
+PASS syntax with -I and no external configuration
+PASS syntax with Japanese UI
+PASS NO_COLOR retains source highlighting
+PASS explicit -Y c
+PASS syntax plain-text
+PASS syntax disabled
+PASS user syntax overrides built-in syntax
+PASS extendsyntax augments built-in syntax
+PASS plain buffer has no leftover syntax color

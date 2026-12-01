@@ -1,4 +1,4 @@
-"""Build an isolated Windows run68x with DOS WRITE(0) and console fixes."""
+"""Build Windows run68x with DOS WRITE(0), console, and CMPA flag fixes."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -108,6 +108,13 @@ marker='static Long Gets(Long);'
 assert marker in s
 s=s.replace(marker,helper+'\n'+marker)
 p.write_text(s,encoding='utf-8')
+# CMPA.W sign-extends its source and compares all 32 address bits.
+# A word-sized CCR update mistakes addresses such as 0x000d0000 for NULL.
+p=out/'src/line_b.c'
+s=p.read_text(encoding='utf-8')
+old='cmp_conditions(src_data, old, ans, size);'
+assert s.count(old)==1
+p.write_text(s.replace(old,'cmp_conditions(src_data, old, ans, S_LONG);'),encoding='utf-8')
 Path('tools').mkdir(exist_ok=True)
 sources=sorted((out/'src').glob('*.c'))
 cmd=['gcc','-std=gnu11','-O2','-funsigned-char','-fexec-charset=cp932',
@@ -115,4 +122,4 @@ cmd=['gcc','-std=gnu11','-O2','-funsigned-char','-fexec-charset=cp932',
      '-o','tools/run68.exe','-static','-lshlwapi','-lm']
 subprocess.run(cmd,check=True)
 shutil.copy2(source/'LICENCE','tools/run68-LICENCE')
-print('Built tools/run68.exe (isolated run68x with DOS/console fixes)')
+print('Built tools/run68.exe (isolated run68x with DOS/console/CMPA fixes)')

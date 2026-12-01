@@ -24,6 +24,7 @@ PowerShell から既存の開発シェルを使用します。
 - `make run`: プロジェクト専用の修正版 run68x (`tools/run68.exe`) で起動。
 - `make deploy`: `E:\X68_DEV\shared\nano.x` にコピー。`ETC\NANORC` がなければ設定例も配置し、既存設定は保持。
 - `make test`: run68x 上の編集結果をバイト単位で検証。ログは `test-results/`。
+- `make test-cmpa`: run68xのアドレス比較命令のフラグを検証。
 - `make clean`: 生成ソース、オブジェクト、nano のビルド成果物を削除。
 
 XM6 / Human68k の共有ドライブ A: では `A:\NANO ファイル名` で起動します。

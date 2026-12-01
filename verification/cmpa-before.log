@@ -1,0 +1,1 @@
+FAIL CMPA.W dest=0000ffff src=00000000 flags=18 expected=10
