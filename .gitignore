@@ -1,0 +1,11 @@
+/build/
+/test-results/
+*.x
+*.elf
+*.map
+*.log
+/tools/run68.exe
+
+/.deps/
+/dist/
+!/verification/*.log

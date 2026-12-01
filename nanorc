@@ -1,0 +1,12 @@
+# GNU nano for Human68k: /etc/nanorc on the current drive.
+# XM6 drive A: maps this file to E:/X68_DEV/shared/ETC/NANORC.
+# Uncomment options as needed. All defaults are preserved below.
+# set linenumbers
+# set tabsize 4
+# set autoindent
+# set tabstospaces
+# set historylog
+# Search/replace history: HOME/etc/nano_history (created when historylog is on).
+# C/C++ syntax highlighting is already built in.
+# Use nano -f path/to/file to select another configuration.
+# Use nano -I to ignore external configuration files.

@@ -1,0 +1,7 @@
+python3 tests/test_backspace.py
+Traceback (most recent call last):
+  File "/e/X68_DEV/projects/nano/tests/test_backspace.py", line 114, in <module>
+    assert outcomes[0][:2] == outcomes[1][:2], (name, 'screen/colors or saved bytes differ')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('left-backspace', 'screen/colors or saved bytes differ')
+make: *** [Makefile:77: test-backspace] Error 1

@@ -1,0 +1,3 @@
+lines=179 patterns=23 compile=620 ms
+precalc/rule-major 140 ms calls=378 suffixes=20 matches=20 digest=bcec6933
+draw/line-major 2910 ms calls=3869 suffixes=300 matches=313 digest=4eae2f72

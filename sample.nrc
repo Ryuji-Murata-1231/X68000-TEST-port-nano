@@ -1,0 +1,8 @@
+# Copy to nanorc, or start: NANO -f sample.nrc filename.c
+set linenumbers
+set tabsize 4
+set autoindent
+syntax "c" "\.[ch]$"
+color green "(if|else|while|for|return|switch|case|break)"
+color cyan "(int|char|void|unsigned|long|short|struct|const)"
+color yellow "\"([^\"\\]|\\.)*\""

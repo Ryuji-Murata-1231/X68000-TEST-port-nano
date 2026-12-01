@@ -1,0 +1,46 @@
+# X68000版 nano 9.3 初回リリース
+
+公開日 2026-12-02。リリースタグは `v9.3-x68k.1` です。
+
+elf2x68k NewlibでビルドしたHuman68k用テキストエディタです。
+日本語UI、C/C++の色分け、テキストVRAMの8基本色、スクロールの高速化に対応しています。
+
+## 実行
+
+バイナリZIPの `nano.x` をHuman68kの実行パスにコピーします。
+`nano ファイル名` で起動します。日本語UIは環境変数 `LANG=ja_JP` で有効にできます。
+設定例 `nanorc` は、必要に応じて使用するドライブの `\ETC\NANORC` に配置します。
+履歴の保存先は環境変数HOMEが指す場所の `etc` 配下です。
+環境変数やキー操作の詳細はREADME.mdを参照してください。
+
+## ソースからのビルド
+
+リポジトリの `vendor` にビルド時に使ったnano 9.3、NewlibのPOSIXソース、
+run68xの元ソースを同梱しています。修正は `port` と `tools` に含まれます。
+elf2x68k MinGW64 20261024、MSYS2のMake・Python・GCC・CMakeを使用します。
+既存のX68000開発シェルでプロジェクトのディレクトリに移動して実行します。
+
+```sh
+bash tools/restore_sources.sh /e/X68_DEV
+make ROOT=/e/X68_DEV
+make run
+make deploy
+```
+
+`make run` はWindows用run68xをビルドして使用します。
+コンパイラは `m68k-xelf-gcc`、68000向けのNewlib環境です。
+開発シェルとエミュレータの設定は各利用環境で用意してください。
+
+## 検証結果と制限
+
+XM6 TypeG / EXPERT / Human68k 3.02 / HIOCSで実行・編集・保存を確認しています。
+前回版との178行のCソースの比較では、色判定を2.91秒から2.36秒へ短縮しました。
+約48万件の照合でNewlibの正規表現と一致しました。
+run68xでは計測用の削除テストで保存末尾の欠落が変更前の解析処理でも再現します。
+Human68k上の338行の編集・保存比較は通過しました。詳細はTESTING.mdに記録しています。
+OS差異による機能制限と既知のファイル名の課題はPORTING.mdを参照してください。
+
+## ライセンス
+
+GNU nanoおよび移植コードはGPL-3.0-or-laterです。COPYINGを参照してください。
+Newlibの使用部分の著作権表示はlicensesに、run68xのライセンスは同梱元ソースに含まれます。

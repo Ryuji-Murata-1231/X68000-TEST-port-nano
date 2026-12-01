@@ -1,0 +1,81 @@
+{
+  "sha": "1b7c72fdcc4bde7520407d2d3364146f04fb8312",
+  "node_id": "C_kwDOAvfPk9oAKDFiN2M3MmZkY2M0YmRlNzUyMDQwN2QyZDMzNjQxNDZmMDRmYjgzMTI",
+  "commit": {
+    "author": {
+      "name": "Fabian Schriever",
+      "email": "fabian.schriever@gtd-gmbh.de",
+      "date": "2024-09-11T14:06:46Z"
+    },
+    "committer": {
+      "name": "Jeff Johnston",
+      "email": "jjohnstn@redhat.com",
+      "date": "2024-09-19T17:58:50Z"
+    },
+    "message": "powf: Fixed another precision bug in powf() (FreeBSD)\n\nFixed another precision bug in powf(). This one is in the computation\n[t=p_l+p_h High]. We multiply t by lg2_h, and want the result to be\nexact. For the bogus float case of the high-low decomposition trick, we\nnormally discard the lowest 12 bits of the fraction for the high part,\nkeeping 12 bits of precision. That was used for t here, but it doesnt't\nwork because for some reason we only discard the lowest 9 bits in the\nfraction for lg2_h.  Discard another 3 bits of the fraction for t to\ncompensate.\n\nThis bug gave wrong results like:\n\npowf(0.9999999, -2.9999995) = 1.0000002 (should be 1.0000001)\nhex values: 3F7FFFFF C03FFFFE 3F800002 3F800001\n\nAs explained in the log for the previous commit, the bug is normally\nmasked by doing float calculations in extra precision on i386's, but is\neasily detected by ucbtest on systems that don't have accidental extra\nprecision.\n\nReference: https://github.com/freebsd/freebsd-src/commit/5f20e5ce7f396ad064bfc1f45b8075ea1c0580f9\nOriginal Author: Bruce Evans",
+    "tree": {
+      "sha": "8a69a234899decb066d8aa037b4a551c2674805f",
+      "url": "https://api.github.com/repos/mirror/newlib-cygwin/git/trees/8a69a234899decb066d8aa037b4a551c2674805f"
+    },
+    "url": "https://api.github.com/repos/mirror/newlib-cygwin/git/commits/1b7c72fdcc4bde7520407d2d3364146f04fb8312",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/mirror/newlib-cygwin/commits/1b7c72fdcc4bde7520407d2d3364146f04fb8312",
+  "html_url": "https://github.com/mirror/newlib-cygwin/commit/1b7c72fdcc4bde7520407d2d3364146f04fb8312",
+  "comments_url": "https://api.github.com/repos/mirror/newlib-cygwin/commits/1b7c72fdcc4bde7520407d2d3364146f04fb8312/comments",
+  "author": null,
+  "committer": {
+    "login": "jjohnstn",
+    "id": 1216877,
+    "node_id": "MDQ6VXNlcjEyMTY4Nzc=",
+    "avatar_url": "https://avatars.githubusercontent.com/u/1216877?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/jjohnstn",
+    "html_url": "https://github.com/jjohnstn",
+    "followers_url": "https://api.github.com/users/jjohnstn/followers",
+    "following_url": "https://api.github.com/users/jjohnstn/following{/other_user}",
+    "gists_url": "https://api.github.com/users/jjohnstn/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/jjohnstn/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/jjohnstn/subscriptions",
+    "organizations_url": "https://api.github.com/users/jjohnstn/orgs",
+    "repos_url": "https://api.github.com/users/jjohnstn/repos",
+    "events_url": "https://api.github.com/users/jjohnstn/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/jjohnstn/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "fb7669774552cb09eeb5f226c2c4877fcbdfb046",
+      "url": "https://api.github.com/repos/mirror/newlib-cygwin/commits/fb7669774552cb09eeb5f226c2c4877fcbdfb046",
+      "html_url": "https://github.com/mirror/newlib-cygwin/commit/fb7669774552cb09eeb5f226c2c4877fcbdfb046"
+    }
+  ],
+  "stats": {
+    "total": 2,
+    "additions": 1,
+    "deletions": 1
+  },
+  "files": [
+    {
+      "sha": "8cf58dbb54e3a066aa05a1eff13a0ad56a08232e",
+      "filename": "newlib/libm/math/ef_pow.c",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "changes": 2,
+      "blob_url": "https://github.com/mirror/newlib-cygwin/blob/1b7c72fdcc4bde7520407d2d3364146f04fb8312/newlib%2Flibm%2Fmath%2Fef_pow.c",
+      "raw_url": "https://github.com/mirror/newlib-cygwin/raw/1b7c72fdcc4bde7520407d2d3364146f04fb8312/newlib%2Flibm%2Fmath%2Fef_pow.c",
+      "contents_url": "https://api.github.com/repos/mirror/newlib-cygwin/contents/newlib%2Flibm%2Fmath%2Fef_pow.c?ref=1b7c72fdcc4bde7520407d2d3364146f04fb8312",
+      "patch": "@@ -242,7 +242,7 @@ ivln2_l  =  7.0526075433e-06; /* 0x36eca570 =1/ln2 tail*/\n \t} \n \tt = p_l+p_h;\n \tGET_FLOAT_WORD(is,t);\n-\tSET_FLOAT_WORD(t,is&0xfffff000);\n+\tSET_FLOAT_WORD(t,is&0xffff8000);\n \tu = t*lg2_h;\n \tv = (p_l-(t-p_h))*lg2+t*lg2_l;\n \tz = u+v;"
+    }
+  ]
+}

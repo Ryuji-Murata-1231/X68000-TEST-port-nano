@@ -1,0 +1,140 @@
+{
+  "retrieved_jst": "2026-12-01",
+  "nano": {
+    "version": "9.3",
+    "url": "https://nano-editor.org/dist/latest/nano-9.3.tar.xz",
+    "sha256": "a9affc52c9596ee0682bcdd4ceb3c0b235eb221d83d733dfd9b0dff45897cb0d",
+    "japanese_catalog_sha256": "cee16dbc6dcff7afadd9af578bf79520329ec815907d59700b8e8497187de5e8",
+    "c_syntax_sha256": "767dd75e4c2299bf5c74cb801afd90ade09b752e25df078d9ef7a550e96e6592"
+  },
+  "newlib_posix": {
+    "url": "https://github.com/mirror/newlib-cygwin",
+    "revision": "1b7c72fdcc4bde7520407d2d3364146f04fb8312",
+    "local_patch_sha256": "41b4a747c86b36ffd3c79cf464ade4c862c955b7ef48e4c23677f42e0581eab5",
+    "build_flags": "-DNDEBUG; skip unreachable states/blocks and impossible word-boundary starts",
+    "files": {
+      "cclass.h": "18b957a837986f0277c2d996e9e4219e2daa00c17e934f7518e17bca09ec5627",
+      "cname.h": "b9b60a3dc4e397afe38426511960c84b83175b1cb4dbdae383109df1020ad94f",
+      "collate.h": "0d2b88ae99eaa0bfccdd46e47b8e41cac723a896aa0ff8cad336b8316d6fe567",
+      "engine.c": "7f7bdd5e079b33c9e1d9165e22ab60805adab0e10316180e2752f3cfede38841",
+      "glob.c": "9ac69d95c86829d3b0aafca02efc9db5c9025f535655da645b68b93c21ec7fc7",
+      "regcomp.c": "0e6b2b661de5cce2f483f96043eaf79f3ca9e3cc107431cf5c7d22cf8f86e5bc",
+      "regerror.c": "8c0c67142f65bd676cf98a0efedf02eaa9a928cd3354af0167d2bdaa15ccf41e",
+      "regex2.h": "45a705c03dac4f187f2c96bb28ddfd8956774509e32cc94aa8176cf23dd28829",
+      "regexec.c": "08291ea51b16c225bbc934d77350cba2f3c8566766becaa08b50d344406b9394",
+      "regfree.c": "9732fc0265b7b4a3f2fdcc091525da5ccf8bbe6b0b1eed44da51a997f0827d53",
+      "utils.h": "f5c44445db8db15454bb3a0f2daf607aad9c0bfec3df1a6b31183510385b4374"
+    }
+  },
+  "run68x": {
+    "url": "https://github.com/kg68k/run68x",
+    "revision": "fc28826dd795b1f0a3241f0b03fe2353e12e7233",
+    "download_url": "https://github.com/kg68k/run68x/archive/refs/heads/main.tar.gz",
+    "archive_sha256": "386dcaea92ac696cce8afbae535851ac015772d455aa1985647b87e0134fe066"
+  },
+  "binaries": {
+    "nano.x": "496010bfb2e61ad658cb825b5fecee404b89f18a9d85870750edb22c6cde14ab",
+    "tools/run68.exe": "31eb2520fd3c4cdcb6638259c36f607cb6dfc86a1054404af38ee2684cc2cecc"
+  },
+  "syntax_fast": {
+    "generator": "tools/build_syntax_fast.py",
+    "generator_sha256": "8716b93c63212554e7b8611bd0f7d84adcf14264a22ce6b82239f66dbe78e499",
+    "table_sha256": "d54cdf5c79a70094e8b991800c8893995080a5f7b1a7387120c54754ccdfeb17",
+    "matcher_sha256": "6da4c01d2981d63280533aaebf7a04ed248bbecc03e6513029cc3da459cdee7a",
+    "baseline_sha256": "faf021763b84eb5c4b356d43e657f7824e68fe2c0fc108f85e19423168d98ca6",
+    "word_rules": 11,
+    "directive_rules": 2,
+    "dfa_states": 436,
+    "character_classes": 52,
+    "cache_line_bytes": 1024,
+    "rule_comparisons": 475180,
+    "mutable_comparisons": 5750,
+    "string_rule": "Direct leftmost-longest scan for reviewed catalog, embedded newlines use Newlib",
+    "logs": ["test-results/C3OLD.LOG", "test-results/C3NEW.LOG", "test-results/C3APP.LOG", "test-results/C3SAVE.LOG"],
+    "verification_limit": "Instrumented backspace test truncates saved data under run68x, reproduced with pre-change matcher; 338-line saves verified equal on Human68k"
+  },
+  "deletion_refresh": {
+    "patch": "tools/prepare.py",
+    "patch_sha256": "59b68570690bc7545bf5b62c6c1279c7e1de912d4fc91929d4603c41852b5696",
+    "condition": "Skip panning refresh for deletion when brink == 0; retain multiline-state checking",
+    "comparison_cases": 15,
+    "native_log": "test-results/BPERF.LOG",
+    "baseline_sha256": "04cd4443f65cd7264bd661bd800f7a744682377fa8e614cc8c8b65ae4fbfe2b8"
+  },
+  "rcfile": {
+    "default_path": "/etc/nanorc",
+    "scope": "current Human68k drive root",
+    "config_sha256": "6f3844aa515d6ef236deda3dda1248556deffadd9fe335de6d828e053230b306",
+    "patch_sha256": "59b68570690bc7545bf5b62c6c1279c7e1de912d4fc91929d4603c41852b5696",
+    "template": "nanorc",
+    "template_sha256": "fd5782d88686820a95a26f9e5f489ca1d3ec4581f95e77d4ee7549d1f9ad32b1",
+    "native_cases": 6,
+    "deploy_cases": 2,
+    "native_log": "test-results/RCONFIG.LOG"
+  },
+  "history": {
+    "path": "${HOME}/etc/nano_history",
+    "cursor_path": "${HOME}/etc/filepos_history",
+    "enabled_by": "-H or set historylog",
+    "patch_sha256": "59b68570690bc7545bf5b62c6c1279c7e1de912d4fc91929d4603c41852b5696",
+    "comparison_cases": 11,
+    "native_cases": 4,
+    "native_log": "test-results/HISTORY.LOG",
+    "known_display_issue": "Previous run68x 40-column Japanese help issue not reproduced in lock build; root-cause fix not claimed"
+  },
+  "locking": {
+    "name": "N<16 hexadecimal digits>.LCK",
+    "basename_bytes": 17,
+    "extension_bytes": 3,
+    "hash": "FNV-1a 64bit of basename including extension; ASCII case folded, CP932 boundaries preserved",
+    "source": "port/lockname.c",
+    "source_sha256": "9fd8c75c4ea8b4b278527a1c01f4c8df27ec41300e87ae95e2c4291565473cee",
+    "writer_patch_sha256": "59b68570690bc7545bf5b62c6c1279c7e1de912d4fc91929d4603c41852b5696",
+    "process_id": "Newlib PSP address",
+    "host_name": "X68000",
+    "user_name": "Human68k",
+    "host_and_editor_test_groups": 12,
+    "native_checks": 6,
+    "native_log": "test-results/LLOCK.LOG",
+    "regression_groups": 117
+  },
+  "scroll_update": {
+    "baseline_sha256": "b082cc1766c01ed94be9bc85d63e4e6af796e6140fb080440cafcfe319f7290c",
+    "renderer_logs": ["test-results/SRBASE.LOG", "test-results/SRWORD.LOG"],
+    "editor_logs": ["test-results/WRWORD.LOG", "test-results/PLWORD.LOG", "test-results/SIWORD.LOG"],
+    "restoration_log": "test-results/S2STATE.LOG",
+    "frame_comparison": "tests/compare_scroll.py"
+  },
+  "scroll_update_3": {
+    "baseline_sha256": "878933654355506c790bf205600689fe2eea82db32c396ce1b58e79bb0943158",
+    "patch_sha256": "ce7d519305f5e6e14bdaa1be863f32357442c22348f4380e8b0a2a38ad47b226",
+    "renderer_logs": ["test-results/R3OLD.LOG", "test-results/R3NEW.LOG"],
+    "editor_logs": ["test-results/W3.LOG", "test-results/P3.LOG", "test-results/SIM3.LOG", "test-results/W3R.LOG"],
+    "restoration_log": "test-results/D3STATE.LOG",
+    "frame_comparison": "tests/compare_scroll.py"
+  },
+  "scroll_update_4": {
+    "baseline_sha256": "1909dc26be8a4f412aec38707e4498d4b28b12973efb2d10b0b6a72eebb6cc19",
+    "patch_sha256": "288f98ee51027c28096fd1bb24f737867193fc96df5ecef36f668b5c3d9c7273",
+    "logs": ["test-results/W4.LOG", "test-results/W4R.LOG", "test-results/scroll4-frames.log", "test-results/scroll4-edits.log"]
+  },
+  "filename_audit": {
+    "binary_sha256": "b082cc1766c01ed94be9bc85d63e4e6af796e6140fb080440cafcfe319f7290c",
+    "native_cases": 20,
+    "nameck_errors": 7,
+    "nonconforming_naming_paths": [
+      "emergency save",
+      "numbered backup directory",
+      "backup fallback in HOME"
+    ],
+    "additional_path_issues": [
+      "backslash in temporary extension detection",
+      "trailing slash rejects valid TMPDIR"
+    ],
+    "native_log": "test-results/NAMEAUD.LOG",
+    "report": "PORTING.md",
+    "harness": "tests/native_filename_audit.c",
+    "harness_sha256": "fe77a67539765101672aa6debddd561607782ab62c23688ef36386dfacff8d3a",
+    "status": "audit only; findings remain unmodified"
+  }
+}

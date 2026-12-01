@@ -1,0 +1,4 @@
+old open/exit: 6500 ms, exit=0
+old 12 down + 12 up: 10720 ms, exit=0
+new open/exit: 5970 ms, exit=0
+new 12 down + 12 up: 9850 ms, exit=0
