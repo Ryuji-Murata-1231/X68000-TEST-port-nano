@@ -1,8 +1,8 @@
 # GNU nano 9.3 for X68000 / Human68k
 
-[実行ファイルZIPをダウンロード（v9.3-x68k.3）](https://github.com/Ryuji-Murata-1231/X68000-TEST-port-nano/releases/download/v9.3-x68k.3/nano-9.3-x68k.3-human68k.zip)
+[実行ファイルZIPをダウンロード（v9.3-x68k.4）](https://github.com/Ryuji-Murata-1231/X68000-TEST-port-nano/releases/download/v9.3-x68k.4/nano-9.3-x68k.4-human68k.zip)
 
-v9.3-x68k.3はクリーンビルドで確認した起動パス・改行処理の修正を含みます。
+v9.3-x68k.4はファイル入出力、C構文の初期化、カーソル移動、テキスト描画の高速化を含みます。
 保存時の末尾欠落を修正したWindows用run68xも同梱しています。
 
 公開版の導入方法とソースからの再ビルド手順は [RELEASE.md](RELEASE.md) を参照してください。

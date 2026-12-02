@@ -21,6 +21,10 @@ cases = [
     ('softwrap', b'/* '+b'word '*65+b' */ int value;\n', b'\x05\x01\x05\x18', ('--softwrap',), None),
     ('custom-icolor', b'INT int Int;\n', b'\x05 x\x0f\r\x18', (),
      b'syntax "custom" "\\.c$"\nicolor red "[[:<:]]int[[:>:]]"\ncolor blue "x"\n'),
+    ('custom-word-pair', b'TODO\nmiddle\nXXX\nfixme\n', b'X\x0e\x05!\x0f\r\x18', (),
+     b'syntax "custom" "\\.c$"\n'
+     b'color green start="[[:<:]](FIXME|TODO|XXX)[[:>:]]" end="[[:<:]](FIXME|TODO|XXX)[[:>:]]"\n'
+     b'icolor cyan "[[:<:]](FIXME|TODO|XXX)[[:>:]]"\n'),
     ('extended', b'int main(void) { return 0; }\n', b'\x05\x01x\x0f\r\x18', (),
      b'extendsyntax c color cyan "main"\n'),
 ]

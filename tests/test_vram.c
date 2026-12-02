@@ -13,6 +13,7 @@ static unsigned origin=0x1ff80;
 static int supervisor,palette_writes,font_reads,cursor_x,cursor_y,frames;
 static int raster_calls;
 extern unsigned x68_test_draws;
+extern unsigned x68_test_staged_rows;
 static unsigned rom=0x10870318;
 int _iocs_romver(void) {return (int)rom;}
 int _dos_super(int stack)
@@ -128,8 +129,17 @@ static void scroll_checks(unsigned start)
     for(y=0;y<8;y++)for(x=0;x<COLS;x++)
         mvwaddch(edit,y,x,('B'+(x+y)%24)|COLOR_PAIR(y+1));
     mvwaddstr(edit,2,10,"\x93\xfa\x96\x7b");wrefresh(edit);
+    {
+        WINDOW *status=newwin(1,COLS,0,0);assert(status);
+        waddstr(status,"ready");wrefresh(status);
+        unsigned staged=x68_test_staged_rows;
+        wmove(edit,2,4);wrefresh(edit);
+        assert(x68_test_staged_rows==staged);
+        delwin(status);
+    }
     for(step=0;step<5;step++) {
         unsigned draws=x68_test_draws;
+        unsigned staged=x68_test_staged_rows;
         n=shifts[step];hardware=raster_calls;
         memcpy(before,(const void *)x68_test_vram,sizeof(before));
         wscrl(edit,n);
@@ -141,6 +151,7 @@ static void scroll_checks(unsigned start)
         y=n>0?7:0;mvwaddstr(edit,y,0,"\x93\xfa new row");
         mvwaddch(edit,3,30,'Z'|COLOR_PAIR(step+1));
         wnoutrefresh(edit);
+        if(step==0)assert(x68_test_staged_rows==staged+2);
         assert(!memcmp(before,(const void *)x68_test_vram,sizeof(before)));
         doupdate();
         if(step<2)assert(x68_test_draws-draws<=(unsigned)COLS+2);
@@ -252,7 +263,12 @@ int main(void)
     assert(initscr());edit=newwin(2,20,0,0);assert(edit);
     init_pair(1,COLOR_RED,COLOR_GREEN);
     wattron(edit,COLOR_PAIR(1));mvwaddch(edit,0,0,'A');
+    unsigned initial_draws=x68_test_draws;
     wrefresh(edit);check_color(COLOR_RED,COLOR_GREEN);
+    assert(x68_test_draws==initial_draws+1);
+    init_pair(0,COLOR_WHITE,COLOR_RED);doupdate();
+    assert(palette[pixel(40,0)]==0x07c0);
+    init_pair(0,-1,-1);doupdate();assert(pixel(40,0)==0);
     before=frames;doupdate();assert(frames==before);
     wmove(edit,1,3);wrefresh(edit);
     assert(frames==before && cursor_x==3 && cursor_y==1);

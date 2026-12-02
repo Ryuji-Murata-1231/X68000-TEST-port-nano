@@ -225,6 +225,7 @@ def build(source, target):
     final_masks = [masks[i] for i in reps]
     assert partition[0] == 0 and len(rows) < 65536
     text = '/* Generated C syntax DFA, derived from GNU nano c.nanorc. GPL-3.0-or-later. */\n'
+    text += '#define X68_SYNTAX_REVIEWED %d\n' % reviewed
     text += '#define X68_SYNTAX_START %d\n#define X68_SYNTAX_WORDS %d\n' % (partition[1], word_count)
     text += '#define X68_DIRECTIVE_IF %d\n#define X68_DIRECTIVE_OTHER %d\n' % (
         directive_bits.get(103, 0), directive_bits.get(104, 0))

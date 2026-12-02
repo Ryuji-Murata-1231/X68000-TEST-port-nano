@@ -108,7 +108,12 @@ int main(int argc,char **argv)
             a[0].rm_eo=b[0].rm_eo=strlen(corpus[n]);
             if(ef==4){options=REG_STARTEND;a[0].rm_so=b[0].rm_so=0;}
             left=regexec(&regex,corpus[n],1,a,options);
-            right=x68_syntax_exec(kind,&regex,corpus[n],1,b,options);count++;
+            if (ef < 2)
+                right = x68_syntax_paint_single(kind, x68_syntax_word_only(kind) ? NULL : &regex,
+                                                corpus[n], b, options == 0);
+            else
+                right=x68_syntax_exec(kind,&regex,corpus[n],1,b,options);
+            count++;
             if(left!=right || (!left && (a[0].rm_so!=b[0].rm_so || a[0].rm_eo!=b[0].rm_eo))) {
                 printf("FAIL pattern=%u kind=%d corpus=%u mode=%u flags=%d: %d [%ld,%ld] / %d [%ld,%ld]\n",
                     p,kind,n,mode,options,left,(long)a[0].rm_so,(long)a[0].rm_eo,

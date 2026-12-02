@@ -15,7 +15,6 @@ typedef struct {
     int h,w,y,x,cy,cx,delay,scroll;
     chtype attr,*cells,*row[64];
     bool dirty,touched[64];
-    unsigned long generation;
 } WINDOW;
 extern WINDOW *stdscr;
 #define curscr stdscr

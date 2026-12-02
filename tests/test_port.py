@@ -59,6 +59,21 @@ def run(name, keys, args=(), initial=None, expected=None, setup=None, check=None
 # ^O writes; Enter accepts filename; ^X exits.
 run('create', b'Hello X68000!\x0f\r\x18', expected=b'Hello X68000!\n')
 run('crlf', b'\x05!\x0f\r\x18', initial=b'hello\r\n', expected=b'hello!\r\n')
+# Split a CRLF, a CP932 pair, and a NUL-containing line across 1 KiB reads.
+block_input = (b'x' * 1023 + b'\r\n' + b'y' * 1022 + b'\x93\xfa' +
+               b'\0' * 1024 + b'\r\nlast\0byte')
+run('block-read', b'!\x0f\r\x18', args=('-L',), initial=block_input,
+    expected=b'!' + block_input)
+run('block-exact', b'!\x0f\r\x18', args=('-L',), initial=b'z' * 1024,
+    expected=b'!' + b'z' * 1024)
+# Cover empty lines, a very long split line, and successive saves of the
+# same buffer. Encoded NULs at both ends must survive the first write.
+binary_lines = b'\0ab\0\r\n\r\n' + b'x' * 9191 + b'\0\r\n\0end\0'
+run('block-resave', b'!\x0f\r?\x0f\r\x18', args=('-L',), initial=binary_lines,
+    expected=b'!?' + binary_lines)
+mixed_lines = b'\r\n' + b'\n' * 1021 + b'\r\n' + b'\nlast\r'
+run('block-raw', b'!\x0f\r\x18', args=('-L', '--noconvert'), initial=mixed_lines,
+    expected=b'!' + mixed_lines)
 run('cut-paste', b'\x0b\x15\x0f\r\x18', initial=b'one\ntwo\n', expected=b'one\ntwo\n')
 run('undo-redo', b'X\x1bu\x1be\x0f\r\x18', initial=b'base\n', expected=b'Xbase\n')
 run('no-final-newline', b'\x05!\x0f\r\x18', args=('-L',), initial=b'abc', expected=b'abc!')
@@ -108,6 +123,6 @@ if not default_language:
     run('locale-language-en', b'\x18', language={'LANG':'ja_JP','LANGUAGE':'en:ja'},
         messages=('Help',), absent=('ヘルプ',))
     run('locale-unknown', b'\x18', language={'LANG':'de_DE'}, messages=('Help',), absent=('ヘルプ',))
-    for columns in (80, 40, 20):
+    for columns in (128, 100, 80, 40, 20):
         run(f'locale-width-{columns}', b'\x06\x03\x07\x18\x18',
             language={'LANG':'ja_JP','NANO_COLS':str(columns)}, initial=b'base\n', expected=b'base\n')

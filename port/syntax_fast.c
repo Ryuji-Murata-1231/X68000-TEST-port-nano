@@ -131,6 +131,28 @@ int x68_syntax_kind(const char *pattern,int flags)
         if(!strcmp(pattern,x68_syntax_patterns[i].pattern))return x68_syntax_patterns[i].kind;
     return 0;
 }
+/* The single-line painter requests only the whole match, with 0 or NOTBOL.
+   Known-valid word expressions can answer every such query with the DFA.
+   Multiline rule pairs keep their normal compiled start and end objects. */
+bool x68_syntax_word_only(int kind)
+{
+#ifdef X68_SYNTAX_REFERENCE
+    (void)kind;
+    return false;
+#else
+    return X68_SYNTAX_REVIEWED && kind > 0 && kind <= X68_SYNTAX_WORDS;
+#endif
+}
+
+int x68_syntax_paint_single(int kind, const regex_t *regex, const char *text,
+                            regmatch_t *match, bool at_start)
+{
+    int flags = at_start ? 0 : REG_NOTBOL;
+    if (regex == NULL)
+        return match_words(kind - 1, text, 1, match, flags);
+    return x68_syntax_exec(kind, regex, text, 1, match, flags);
+}
+
 int x68_syntax_exec(int kind,const regex_t *regex,const char *text,
                     size_t count,regmatch_t matches[],int flags)
 {

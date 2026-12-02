@@ -123,6 +123,14 @@ static const struct glyph *font_for(unsigned code)
     return g;
 }
 
+bool x68_text_space_is_blank(void)
+{
+    const unsigned char *bits=font_for(' ')->bits[0];
+    for(int y=0;y<16;y++)
+        if(bits[y])return false;
+    return true;
+}
+
 static void draw_column(unsigned long offset,const unsigned char *bits,
                         unsigned fore,unsigned back)
 {
@@ -271,6 +279,7 @@ void x68_text_end(void)
 bool x68_text_available(void) {return false;}
 bool x68_text_begin(int columns,int lines) {(void)columns;(void)lines;return false;}
 bool x68_text_active(void) {return false;}
+bool x68_text_space_is_blank(void) {return false;}
 void x68_text_frame_begin(void) {}
 void x68_text_draw(int y,int x,unsigned c,int f,int b,bool bold)
 {(void)y;(void)x;(void)c;(void)f;(void)b;(void)bold;}

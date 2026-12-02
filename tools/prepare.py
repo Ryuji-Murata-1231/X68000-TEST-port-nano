@@ -24,6 +24,87 @@ replace('files.c', 'void execute_command(const char *command)\n{', 'void execute
 replace('files.c', 'open(full_filename, O_RDONLY)', 'open(full_filename, O_RDONLY | O_BINARY)')
 replace('files.c', 'O_WRONLY | O_CREAT |', 'O_BINARY | O_WRONLY | O_CREAT |')
 
+# Most disk lines fit in a single block. Copy these directly to their final
+# nodes. Only a line spanning reads needs the reusable assembly buffer.
+replace('files.c', '''\tint onevalue;
+\t\t/* The current value we read from the file, either a byte or EOF. */''',
+        '''\tchar block[1024], *next = block, *end = block;
+\tint read_error = 0;''')
+files = (out / 'files.c').read_text()
+start = files.index('\t/* Read in the entire file, byte by byte, line by line. */')
+stop = files.index('\t\tbottomline->next = make_new_node(bottomline);', start)
+replace('files.c', files[start:stop], r'''	while (!control_C_was_pressed) {
+		char *newline, *data;
+		if (fd > 0) {
+			if (next == end) {
+				if (feof(f) || ferror(f))
+					break;
+				size_t got = fread(block, 1, sizeof(block), f);
+				if (ferror(f))
+					read_error = errno;
+				if (got == 0 || control_C_was_pressed)
+					break;
+				next = block;
+				end = block + got;
+			}
+			newline = memchr(next, '\n', end - next);
+		} else {
+			/* fd == 0 denotes stdin or a pipe; allow one-byte reads. */
+			int byte = getc_unlocked(f);
+			if (byte == EOF || control_C_was_pressed)
+				break;
+			block[0] = (char)byte;
+			next = block;
+			end = block + 1;
+			newline = (byte == '\n') ? next : NULL;
+		}
+
+		size_t amount = (newline ? newline : end) - next;
+		if (len == 0 && newline)
+			data = next;
+		else {
+			size_t needed = len + amount;
+			if (needed > bufsize) {
+				/* Allow moderate growth without reserving a second huge line. */
+				size_t extra = (bufsize < 8192) ? bufsize : 8192;
+				bufsize = needed + extra;
+				buf = nrealloc(buf, bufsize);
+			}
+			memcpy(buf + len, next, amount);
+			data = buf;
+		}
+		len += amount;
+		next += amount;
+		if (!newline)
+			continue;
+		next++;
+
+#ifndef NANO_TINY
+		if (len > 0 && data[len - 1] == '\r' && !ISSET(NO_CONVERT)) {
+			if (num_lines == 0)
+				format = DOS_FILE;
+			len--;
+		}
+#endif
+		bottomline->data = encode_data(data, len);
+''')
+replace('files.c', '\terrornumber = errno;\n\n#ifdef HAVE_FUNLOCKFILE',
+        '\terrornumber = read_error ? read_error : errno;\n\n#ifdef HAVE_FUNLOCKFILE')
+replace('files.c', r'''	recode_NUL_to_LF(text, length);
+	text[length] = '\0';
+
+	return copy_of(text);''', '''\trecode_NUL_to_LF(text, length);
+\treturn measured_copy(text, length);''')
+
+# Only the suffix containing a nano-encoded NUL needs conversion and restoration.
+replace('files.c', '\t\tdata_len = recode_LF_to_NUL(line->data);', r'''		char *suffix = line->data;
+		while (*suffix && *suffix != '\n')
+			suffix++;
+		size_t encoded = *suffix ? recode_LF_to_NUL(suffix) : 0;
+		data_len = (suffix - line->data) + encoded;''')
+replace('files.c', '\t\trecode_NUL_to_LF(line->data, data_len);',
+        '\t\tif (encoded > 0)\n\t\t\trecode_NUL_to_LF(suffix, encoded);')
+
 # Human68k cannot use dot-prefixed Unix configuration filenames.  Read
 # /etc/nanorc on the current drive; -f and -I retain their upstream behavior.
 replace('rcfile.c', '''#ifndef RCFILE_NAME
@@ -210,12 +291,17 @@ replace('rcfile.c', '\t\tregex_t *start_rgx = NULL, *end_rgx = NULL;',
         '\t\tint start_kind = 0, end_kind = 0;\n\t\tregex_t *start_rgx = NULL, *end_rgx = NULL;')
 replace('rcfile.c', '\t\tif (ptr == NULL || !compile(regexstring, rex_flags, &start_rgx))',
         '\t\tif (ptr) start_kind = x68_syntax_kind(regexstring, rex_flags);\n'
-        '\t\tif (ptr == NULL || !compile(regexstring, rex_flags, &start_rgx))')
+        '\t\tif (ptr == NULL || ((expectend || !x68_syntax_word_only(start_kind)) &&\n'
+        '\t\t\t\t!compile(regexstring, rex_flags, &start_rgx)))')
 replace('rcfile.c', '\t\t\tif (ptr == NULL || !compile(regexstring, rex_flags, &end_rgx))',
         '\t\t\tif (ptr) end_kind = x68_syntax_kind(regexstring, rex_flags);\n'
         '\t\t\tif (ptr == NULL || !compile(regexstring, rex_flags, &end_rgx))')
 replace('rcfile.c', '\t\tnewcolor->start = start_rgx;',
         '\t\tnewcolor->x68_start_kind = start_kind;\n\t\tnewcolor->x68_end_kind = end_kind;\n\t\tnewcolor->start = start_rgx;')
+replace('winio.c', '''regexec(varnish->start, &line->data[index], 1,
+								&match, (index == 0) ? 0 : REG_NOTBOL)''',
+        '''x68_syntax_paint_single(varnish->x68_start_kind, varnish->start,
+								&line->data[index], &match, index == 0)''')
 for name, owner in [('color.c', 'ink'), ('winio.c', 'varnish')]:
     for part in ('start', 'end'):
         replace(name, f'regexec({owner}->{part},',
@@ -297,20 +383,79 @@ replace('winio.c', '\t/* Before reading the first keycode, display any pending s
 replace('definitions.h', '#define MAXCHARLEN  1', '#define MAXCHARLEN  2')
 replace('chars.c', 'return ((*c & 0x60) == 0 || *c == DEL_CODE);',
         'return ((unsigned char)*c < 0x20 || (unsigned char)*c == DEL_CODE);')
+replace('chars.c', '#include "prototypes.h"', '#include "prototypes.h"\n#include "cp932.h"')
 replace('chars.c', 'int char_length(const char *pointer)\n{',
         'int char_length(const char *pointer)\n{\n'
-        '\tunsigned a = (unsigned char)pointer[0];\n'
-        '\tif ((a >= 0x81 && a <= 0x9f) || (a >= 0xe0 && a <= 0xfc)) {\n'
-        '\t\tunsigned b = (unsigned char)pointer[1];\n'
-        '\t\tif ((b >= 0x40 && b <= 0x7e) || (b >= 0x80 && b <= 0xfc)) return 2;\n\t}\n')
+        '\tif (sjis_lead((unsigned char)pointer[0]) && sjis_trail((unsigned char)pointer[1]))\n'
+        '\t\treturn 2;\n')
+replace('chars.c', '''\twhile (*pointer) {
+\t\tpointer += char_length(pointer);
+\t\tcount++;
+\t}''', '''\twhile (*pointer) {
+\t\tconst char *run = pointer;
+\t\twhile ((signed char)*pointer > 0)
+\t\t\tpointer++;
+\t\tcount += pointer - run;
+\t\tif (*pointer) {
+\t\t\tpointer += char_length(pointer);
+\t\t\tcount++;
+\t\t}
+\t}''')
 replace('chars.c', 'int advance_over(const char *string, size_t *column)\n{',
         'int advance_over(const char *string, size_t *column)\n{\n'
         '\tif ((unsigned char)*string >= 0x80) {\n'
         '\t\tint length = char_length(string); *column += length; return length;\n\t}\n')
-replace('chars.c', 'return (pos == 0 ? 0 : pos - 1);',
-        '\tsize_t previous = 0, offset = 0;\n'
-        '\twhile (offset < pos) { previous = offset; offset += char_length(buf + offset); }\n'
-        '\treturn previous;')
+replace('chars.c', '\treturn (pos == 0 ? 0 : pos - 1);', '''\tif (pos == 0)
+\t\treturn 0;
+\tsize_t last = pos - 1;
+\tif (!sjis_trail((unsigned char)buf[last]))
+\t\treturn last;
+
+\t/* Every possible lead is itself a valid trail. From the preceding
+\t * unambiguous boundary, pairs consume consecutive leads two at a time. */
+\tsize_t first = last;
+\twhile (first > 0 && sjis_lead((unsigned char)buf[first - 1]))
+\t\tfirst--;
+\treturn last - ((last - first) & 1);''')
+
+# These shared coordinate functions are used by cursor motion, syntax painting,
+# selections and prompts. Printable ASCII advances exactly one cell and byte.
+replace('utils.c', '/* Return the index in the given text of the character that (when displayed)',
+        '''static inline int column_step(const char *text, size_t *width)
+{
+\tunsigned char byte = *text;
+\tif (byte >= 0x20 && byte <= 0x7e) {
+\t\t(*width)++;
+\t\treturn 1;
+\t}
+\treturn advance_over(text, width);
+}
+
+/* Return the index in the given text of the character that (when displayed)''')
+replace('utils.c', 'advance_over(text, &width)', 'column_step(text, &width)')
+replace('utils.c', 'advance_over(text, &span)', 'column_step(text, &span)')
+
+# current_x counts actual bytes in the current line. Unlike a public
+# wideness() limit, this span is safe to inspect four bytes at a time.
+replace('utils.c', '#include "prototypes.h"', '#include "prototypes.h"\n#include "ascii_span.h"')
+replace('utils.c', '''size_t wideness(const char *text, size_t count)
+{
+\tsize_t width = 0;''', '''static size_t width_from(const char *text, size_t count, size_t width)
+{''')
+replace('utils.c', '\tif (count == 0)\n\t\treturn 0;\n\n\twhile (*text)',
+        '\tif (count == 0)\n\t\treturn width;\n\n\twhile (*text)')
+replace('utils.c', '/* Return the number of columns that the given text occupies. */',
+        '''size_t wideness(const char *text, size_t count)
+{
+\treturn width_from(text, count, 0);
+}
+
+/* Return the number of columns that the given text occupies. */''')
+replace('utils.c', '\treturn wideness(openfile->current->data, openfile->current_x);',
+        '''\tconst char *text = openfile->current->data;
+\tsize_t bytes = openfile->current_x;
+\tsize_t plain = x68_ascii_prefix(text, bytes);
+\treturn width_from(text + plain, bytes - plain, plain);''')
 replace('winio.c', '#ifdef ENABLE_UTF8\n\t\telse if (is_doublewidth(text))',
         '#if 1 /* Native CP932 double-width character. */\n\t\telse if (char_length(text) == 2)')
 replace('winio.c', '\twhile (*text && (column < beyond || ZEROWIDTH_CHAR)) {',
@@ -384,7 +529,9 @@ replace('files.c', '''\t}
 }
 
 /* First check if a lock file already exists.''')
-replace('files.c', 'if (fd > 0)', 'if (fd >= 0)')
+replace('files.c', 'if (fd > 0)\n\t\tfilestream = fdopen(fd, "wb");',
+        'if (fd >= 0)\n\t\tfilestream = fdopen(fd, "wb");')
+replace('files.c', 'if (fd > 0)\n\t\t\tclose(fd);', 'if (fd >= 0)\n\t\t\tclose(fd);')
 # Human68k extensions are at most three bytes. Use a collision-safe suffix:
 # foo.txt -> foo.txt~ is illegal, whereas foo_txt.bak is legal.
 replace('files.c', 'backupname = nmalloc(strlen(realname) + 2);\n\t\tsprintf(backupname, "%s~", realname);',

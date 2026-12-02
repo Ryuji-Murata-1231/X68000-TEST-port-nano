@@ -5,6 +5,7 @@
 bool x68_text_available(void);
 bool x68_text_begin(int columns,int lines);
 bool x68_text_active(void);
+bool x68_text_space_is_blank(void);
 void x68_text_frame_begin(void);
 void x68_text_draw(int y,int x,unsigned code,int fg,int bg,bool bold);
 /* Move existing full-width rows inside a frame; exposed rows are unchanged. */

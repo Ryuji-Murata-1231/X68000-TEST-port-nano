@@ -27,6 +27,8 @@ build/%.o: build/src/%.c build/.prepared port/curses.h port/libintl.h config.h c
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 build/curses.o: port/curses.c port/curses.h port/text_vram.h port/libintl.h compat.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+build/chars.o build/curses.o: port/cp932.h
+build/utils.o: port/ascii_span.h
 build/text_vram.o: port/text_vram.c port/text_vram.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 build/compat.o: port/compat.c compat.h
@@ -58,13 +60,17 @@ deploy: nano.x
 	cp nano.x "$(ROOT)/shared/nano.x"
 	@mkdir -p "$(ROOT)/shared/ETC"
 	@if test ! -e "$(ROOT)/shared/ETC/NANORC"; then cp nanorc "$(ROOT)/shared/ETC/NANORC"; fi
-test: nano.x tools/run68.exe test-cmpa test-console test-display test-i18n test-vram test-regex test-syntax-fast test-syntax-edits test-backspace test-history test-locking
+test: nano.x tools/run68.exe test-cmpa test-columns test-console test-display test-i18n test-vram test-regex test-syntax-fast test-syntax-edits test-backspace test-history test-locking
 	$(PYTHON) tests/test_port.py
 	$(PYTHON) tests/test_port.py --japanese
 	$(PYTHON) tests/test_syntax.py
 test-syntax: nano.x tools/run68.exe
 	$(PYTHON) tests/test_syntax.py
-.PHONY: test-cmpa
+.PHONY: test-cmpa test-columns
+test-columns: build/.prepared tools/run68.exe
+	@mkdir -p test-results
+	$(CC) $(CPPFLAGS) $(CFLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections tests/charcheck.c build/src/chars.c build/src/utils.c -o test-results/charcheck.x
+	$(RUN68) test-results/charcheck.x
 test-cmpa: tools/run68.exe
 	@mkdir -p test-results
 	$(CC) $(CFLAGS) tests/test_cmpa.c -o test-results/cmpa.x

@@ -1,6 +1,7 @@
 /* Human68k text-console curses subset for GNU nano. GPL-3.0-or-later.
  * No terminfo database or host libraries are needed on the X68000. */
 #include "curses.h"
+#include "cp932.h"
 #include "libintl.h"
 #include "text_vram.h"
 #include <x68k/dos.h>
@@ -16,6 +17,8 @@
 WINDOW *stdscr;
 int LINES=31, COLS=96, COLORS=8, COLOR_PAIRS=256;
 static chtype *wanted_rows[64],*shown_rows[64];
+/* The last window composed into each logical row, including partial windows. */
+static WINDOW *row_owner[64];
 static short foreground[256], background[256];
 static int cursor_y, cursor_x, pushed=ERR, half_ms, saved_break=-1;
 static int saved_control_modes[5];
@@ -27,7 +30,9 @@ static bool pending_rows[64];
 static struct {int top,height,count;} pending_scroll;
 static bool scroll_conflict;
 static int displayed_y=-1,displayed_x=-1;
-static unsigned long screen_generation=1;
+#ifdef X68_TEXT_TEST
+unsigned x68_test_staged_rows;
+#endif
 static FILE *script;
 static bool script_checked;
 static unsigned script_pending;
@@ -38,8 +43,6 @@ static const char *const function_sequences[10]={
     "\033OP","\033OQ","\033OR","\033OS","\033[15~",
     "\033[17~","\033[18~","\033[19~","\033[20~","\033[21~"
 };
-static int sjis_lead(unsigned c) {return (c>=0x81&&c<=0x9f)||(c>=0xe0&&c<=0xfc);}
-static int sjis_trail(unsigned c) {return (c>=0x40&&c<=0x7e)||(c>=0x80&&c<=0xfc);}
 
 /* Newlib's generic memcmp/memmove walk bytes on this target. Screen cells
    are aligned words: compare/move whole cells, preserving overlap order. */
@@ -167,10 +170,17 @@ static void enter_console(void)
         for(i=0;i<5;i++)_dos_breakck((i+1)<<8);
     }
     setup_keys();
-    x68_text_begin(COLS,LINES);
+    bool already_active=x68_text_active();
+    bool native=x68_text_begin(COLS,LINES);
     if(shown_rows[0]) {
+        /* The native clear leaves black pixels. Only use those as default
+           spaces when the installed font and pair zero actually agree. */
+        chtype cleared=~0UL;
+        if(native && !already_active && (background[0]<0 || background[0]==COLOR_BLACK)
+                && x68_text_space_is_blank())
+            cleared=' ';
         for(int y=0;y<LINES;y++)
-            for(int x=0;x<COLS;x++)shown_rows[y][x]=~0UL;
+            for(int x=0;x<COLS;x++)shown_rows[y][x]=cleared;
         memset(pending_rows,1,sizeof(pending_rows));
         displayed_y=displayed_x=-1;
     }
@@ -265,7 +275,13 @@ WINDOW *initscr(void)
     if(!x68_text_active())fputs("\033[0m\033[2J\033[H",stdout);
     return stdscr;
 }
-int delwin(WINDOW *w) { if(!w)return ERR; free(w->cells);free(w);return OK; }
+int delwin(WINDOW *w)
+{
+    if(!w)return ERR;
+    for(int y=w->y;y<w->y+w->h;y++)
+        if(row_owner[y]==w)row_owner[y]=NULL;
+    free(w->cells);free(w);return OK;
+}
 int endwin(void)
 {
     if(!ended) {
@@ -332,34 +348,33 @@ int wattroff(WINDOW *w,chtype a) {w->attr&=~a;return OK;}
 int wnoutrefresh(WINDOW *w)
 {
     int y;
-    bool other_window=w->generation!=screen_generation,changed=false;
-    /* wscrl marks the entire window touched. Shift the previous image into
-       place first, then reconcile overlays, edited rows and exposed edges. */
+    /* Shift the composition and its ownership together. An unchanged row
+       from this window already contains the wanted cells after the move. */
     if(w->scroll && w->x==0 && w->w==COLS) {
+        int n=w->scroll,distance=n>0?n:-n;
+        WINDOW **owners=row_owner+w->y;
+        memmove(owners+(n<0?distance:0),owners+(n>0?distance:0),
+                (w->h-distance)*sizeof(*owners));
         scroll_rows(wanted_rows,w->y,w->h,w->scroll);
         for(y=w->y;y<w->y+w->h;y++)pending_rows[y]=true;
-        changed=true;
+        if(pending_scroll.count)scroll_conflict=true;
+        pending_scroll.top=w->y;pending_scroll.height=w->h;
+        pending_scroll.count=w->scroll;
     }
-    for(y=0;y<w->h;y++)if(w->touched[y] || other_window) {
+    for(y=0;y<w->h;y++)if(w->touched[y] || row_owner[w->y+y]!=w) {
         chtype *target=wanted_rows[w->y+y]+w->x;
         const chtype *source=w->row[y];
+#ifdef X68_TEXT_TEST
+        x68_test_staged_rows++;
+#endif
         if(!same_cells(target,source,w->w)) {
             copy_forward(target,source,w->w);
             pending_rows[w->y+y]=true;
-            changed=true;
         }
         w->touched[y]=false;
-    }
-    if(changed) {
-        screen_generation++;
-        if(w->scroll && w->x==0 && w->w==COLS) {
-            if(pending_scroll.count)scroll_conflict=true;
-            pending_scroll.top=w->y;pending_scroll.height=w->h;
-            pending_scroll.count=w->scroll;
-        }
+        row_owner[w->y+y]=w;
     }
     w->scroll=0;
-    w->generation=screen_generation;
     cursor_y=w->y+w->cy;cursor_x=w->x+w->cx;
     w->dirty=false;
     return OK;
@@ -383,6 +398,50 @@ static bool scroll_worthwhile(void)
         }
     }
     return saved*4>threshold;
+}
+
+/* Batch the stream backend's output through one bounded buffer. The native
+   VRAM backend has its own update path. */
+struct ansi_buffer {
+    unsigned char data[256];
+    size_t used;
+};
+
+static void ansi_flush(struct ansi_buffer *out)
+{
+    if (out->used) {
+        fwrite(out->data, 1, out->used, stdout);
+        out->used = 0;
+    }
+}
+
+static inline void ansi_byte(struct ansi_buffer *out, unsigned char byte)
+{
+    if (out->used == sizeof(out->data))
+        ansi_flush(out);
+    out->data[out->used++] = byte;
+}
+
+/* Human68k screen coordinates are 1..128. */
+static void ansi_coordinate(struct ansi_buffer *out, unsigned short value)
+{
+    if (value >= 100) {
+        ansi_byte(out, '1');
+        value -= 100;
+        ansi_byte(out, '0' + value / 10);
+    } else if (value >= 10)
+        ansi_byte(out, '0' + value / 10);
+    ansi_byte(out, '0' + value % 10);
+}
+
+static void ansi_cursor(struct ansi_buffer *out, int y, int x)
+{
+    ansi_byte(out, '\033');
+    ansi_byte(out, '[');
+    ansi_coordinate(out, y + 1);
+    ansi_byte(out, ';');
+    ansi_coordinate(out, x + 1);
+    ansi_byte(out, 'H');
 }
 
 int doupdate(void)
@@ -417,7 +476,10 @@ int doupdate(void)
             chtype a=screen[i]&~255UL;
             if(x+1<COLS && sjis_lead(code) && sjis_trail(screen[i+1]&255)) {
                 width=2;code=(code<<8)|(screen[i+1]&255);
-                screen[i+1]=(screen[i+1]&255)|a;
+                if((screen[i+1]&~255UL)!=a) {
+                    screen[i+1]=(screen[i+1]&255)|a;
+                    row_owner[y]=NULL;
+                }
             } else {
                 /* A former wide glyph's trail may equal the new ASCII byte;
                    its pixels still need replacing after the lead disappears. */
@@ -443,6 +505,8 @@ int doupdate(void)
         displayed_y=cursor_y;displayed_x=cursor_x;
         return OK;
     }
+    struct ansi_buffer output;
+    output.used = 0;
     pending_scroll.count=0;scroll_conflict=false;
     for(y=0;y<LINES;y++)if(pending_rows[y]) {
       chtype *screen=wanted_rows[y],*physical=shown_rows[y];
@@ -454,11 +518,14 @@ int doupdate(void)
                 /* Redraw both halves in one output run, including a changed
                    trailing byte or a color match that bisects a glyph. */
                 physical[i]=~0UL;physical[i+1]=~0UL;
-                screen[i+1]=(screen[i+1]&255)|(screen[i]&~255UL);
+                if((screen[i+1]&~255UL)!=(screen[i]&~255UL)) {
+                    screen[i+1]=(screen[i+1]&255)|(screen[i]&~255UL);
+                    row_owner[y]=NULL;
+                }
             } else {x++;continue;}
         }
         if(screen[i]==physical[i])continue;
-        printf("\033[%d;%dH",y+1,x+1);
+        ansi_cursor(&output, y, x);
         while(x<COLS && screen[i]!=physical[i]) {
             chtype a=screen[i]&~255UL;
             if(a!=attr) {
@@ -468,25 +535,38 @@ int doupdate(void)
                 int fg=foreground[pair]<0 ? COLOR_WHITE : foreground[pair];
                 int bg=background[pair]<0 ? COLOR_BLACK : background[pair];
                 if(a&A_REVERSE) {int temporary=fg;fg=bg;bg=temporary;}
-                fputs("\033[0",stdout);
-                if(a&A_BOLD)fputs(";1",stdout);
-                if(foreground[pair]>=0 || background[pair]>=0 || (a&A_REVERSE))
-                    printf(";%d;%d",30+(fg&7),40+(bg&7));
-                fputc('m',stdout);attr=a;
+                ansi_byte(&output, '\033');
+                ansi_byte(&output, '[');
+                ansi_byte(&output, '0');
+                if (a & A_BOLD) {
+                    ansi_byte(&output, ';');
+                    ansi_byte(&output, '1');
+                }
+                if (foreground[pair]>=0 || background[pair]>=0 || (a&A_REVERSE)) {
+                    ansi_byte(&output, ';');
+                    ansi_byte(&output, '3');
+                    ansi_byte(&output, '0' + (fg & 7));
+                    ansi_byte(&output, ';');
+                    ansi_byte(&output, '4');
+                    ansi_byte(&output, '0' + (bg & 7));
+                }
+                ansi_byte(&output, 'm');
+                attr=a;
             }
             /* Never emit control bytes as text-console commands. */
             unsigned c=(unsigned)(screen[i]&255);
-            fputc(c>=32 && c!=127 ? (int)c : ' ',stdout);
+            ansi_byte(&output, c>=32 && c!=127 ? c : ' ');
             if(sjis_lead(c) && x+1<COLS && sjis_trail(screen[i+1]&255)) {
                 physical[i]=screen[i];x++;i++;
-                fputc((int)(screen[i]&255),stdout);
+                ansi_byte(&output, screen[i]&255);
             }
             physical[i]=screen[i]; x++;i++;
         }
         x--;
       }
     }
-    printf("\033[%d;%dH",cursor_y+1,cursor_x+1);
+    ansi_cursor(&output, cursor_y, cursor_x);
+    ansi_flush(&output);
     fflush(stdout);return OK;
 }
 int wrefresh(WINDOW *w)
@@ -512,7 +592,6 @@ int wscrl(WINDOW *w,int n)
     if(!w)return ERR;
     if(!n)return OK;
     w->dirty=true;
-    memset(w->touched,1,sizeof(w->touched));
     if(n>=w->h || n<=-w->h) {first=0;last=w->h;w->scroll=0;}
     else {
         int distance=n>0?n:-n;
@@ -523,11 +602,18 @@ int wscrl(WINDOW *w,int n)
         memcpy(recycled,w->row+(n>0?0:w->h-distance),distance*sizeof(*recycled));
         memmove(w->row+destination,w->row+source,(w->h-distance)*sizeof(*recycled));
         memcpy(w->row+first,recycled,distance*sizeof(*recycled));
+        if(w->x==0 && w->w==COLS)
+            memmove(w->touched+destination,w->touched+source,
+                    (w->h-distance)*sizeof(*w->touched));
+        else
+            memset(w->touched,1,w->h*sizeof(*w->touched));
         w->scroll+=n;
         if(w->scroll>=w->h || w->scroll<=-w->h)w->scroll=0;
     }
-    for(i=first;i<last;i++)
+    for(i=first;i<last;i++) {
+        w->touched[i]=true;
         for(int x=0;x<w->w;x++)w->row[i][x]=' '|w->attr;
+    }
     return OK;
 }
 static int print_args(WINDOW *w,const char *fmt,va_list ap)
@@ -551,7 +637,12 @@ int ungetch(int c) {pushed=c;return OK;}
 int napms(int ms) {if(!x68_script_active())usleep((useconds_t)ms*1000);return OK;}
 int beep(void) {fputc('\a',stdout);fflush(stdout);return OK;}
 int init_pair(short n,short fg,short bg)
-{ if(n<0||n>=256)return ERR;foreground[n]=fg; background[n]=bg;return OK; }
+{
+    if(n<0||n>=256)return ERR;
+    if(n==0 && stdscr && x68_text_active() && background[0]!=bg)
+        wredrawln(stdscr,0,LINES);
+    foreground[n]=fg;background[n]=bg;return OK;
+}
 int use_default_colors(void) {return OK;}
 
 int wgetch(WINDOW *w)

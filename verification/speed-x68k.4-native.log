@@ -1,0 +1,7 @@
+Case  prior/current ms, two runs each; saved bytes verified
+OPEN {'old': [5690, 5680], 'new': [4350, 4290]} reduction 24.01%
+SCROLL {'old': [9490, 9490], 'new': [7810, 7800]} reduction 17.76%
+TEXT {'old': [7080, 7090], 'new': [5100, 5110]} reduction 27.95%
+LONG {'old': [8900, 8890], 'new': [5210, 5230]} reduction 41.32%
+MIX {'old': [12780, 12780], 'new': [11330, 11330]} reduction 11.35%
+SAVE {'old': [9060, 9060], 'new': [7050, 7060]} reduction 22.13%
