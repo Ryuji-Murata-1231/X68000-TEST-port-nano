@@ -1,0 +1,6 @@
+PATH=/mingw64/bin:/usr/bin gcc -DX68_TEXT_TEST -O2 -Wall -Wextra -Itests/include -Iport -Ibuild tests/test_vram.c port/text_vram.c port/curses.c port/i18n.c -o test-results/vramcheck.exe
+PASS VRAM 4/8 colors, glyphs, deferred hardware/CPU scroll, margins, overlays, wrap, restoration
+PATH=/mingw64/bin:/usr/bin gcc -O2 -Wall -Wextra -Itests/include -Iport -Ibuild tests/test_display.c port/curses.c port/text_vram.c port/i18n.c -o test-results/displaycheck.exe
+PASS immediate display, CP932, deletion, cursor, ANSI 8 colors and background
+PATH=/mingw64/bin:/usr/bin gcc -O2 -Wall -Wextra -Itests/include -Iport -Ibuild tests/test_console.c port/curses.c port/text_vram.c port/i18n.c -o test-results/consolecheck.exe
+PASS console BREAKCK, Ctrl+C, Human68k 2, F-key labels/input, CP932, full restoration

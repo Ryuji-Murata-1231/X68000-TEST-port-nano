@@ -1,0 +1,6 @@
+scroll +1: 730 ms / 8 operations
+PASS reference repaint, fixed rows, hidden margin, plane 3, R21; errors=0
+scroll -1: 730 ms / 8 operations
+PASS reference repaint, fixed rows, hidden margin, plane 3, R21; errors=0
+scroll +3: 1630 ms / 8 operations
+PASS reference repaint, fixed rows, hidden margin, plane 3, R21; errors=0

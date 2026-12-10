@@ -1,0 +1,12 @@
+trial=0 version=old task=0 time=44940 ms exit=0
+trial=0 version=old task=1 time=3820 ms exit=0
+trial=0 version=old task=2 time=6970 ms exit=0
+trial=1 version=new task=0 time=44430 ms exit=0
+trial=1 version=new task=1 time=3810 ms exit=0
+trial=1 version=new task=2 time=6470 ms exit=0
+trial=2 version=new task=0 time=44440 ms exit=0
+trial=2 version=new task=1 time=3820 ms exit=0
+trial=2 version=new task=2 time=6480 ms exit=0
+trial=3 version=old task=0 time=44930 ms exit=0
+trial=3 version=old task=1 time=3810 ms exit=0
+trial=3 version=old task=2 time=6980 ms exit=0

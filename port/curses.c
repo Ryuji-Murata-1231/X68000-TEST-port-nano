@@ -27,11 +27,14 @@ static bool ended=true;
 static bool cursor_visible=true;
 static bool cursor_policy_known;
 static bool pending_rows[64];
+/* Rows that still differ after the queued physical scroll has completed. */
+static bool scroll_changed[64];
 static struct {int top,height,count;} pending_scroll;
 static bool scroll_conflict;
 static int displayed_y=-1,displayed_x=-1;
 #ifdef X68_TEXT_TEST
 unsigned x68_test_staged_rows;
+unsigned x68_test_compared_rows;
 #endif
 static FILE *script;
 static bool script_checked;
@@ -353,6 +356,9 @@ int wnoutrefresh(WINDOW *w)
     if(w->scroll && w->x==0 && w->w==COLS) {
         int n=w->scroll,distance=n>0?n:-n;
         WINDOW **owners=row_owner+w->y;
+        int first=w->y+(n<0?distance:0);
+        int end=first+w->h-distance;
+        for(y=first;y<end;y++)scroll_changed[y]=pending_rows[y+n];
         memmove(owners+(n<0?distance:0),owners+(n>0?distance:0),
                 (w->h-distance)*sizeof(*owners));
         scroll_rows(wanted_rows,w->y,w->h,w->scroll);
@@ -370,6 +376,7 @@ int wnoutrefresh(WINDOW *w)
         if(!same_cells(target,source,w->w)) {
             copy_forward(target,source,w->w);
             pending_rows[w->y+y]=true;
+            scroll_changed[w->y+y]=true;
         }
         w->touched[y]=false;
         row_owner[w->y+y]=w;
@@ -390,12 +397,24 @@ static bool scroll_worthwhile(void)
     int margin=COLS<64?COLS:128-COLS;
     int threshold=12+(end-first)*margin/(COLS==96?4:2);
     int saved=0;
+    int remaining_penalty=0,samples=(COLS+3)/4;
+    for(int y=first;y<end;y++)
+        if(scroll_changed[y])remaining_penalty+=samples;
     for(int y=first;y<end;y++) {
         const chtype *wanted=wanted_rows[y],*current=shown_rows[y];
-        const chtype *moved=shown_rows[y+n];
-        for(int x=(y-first)&3;x<COLS;x+=4) {
-            saved+=(wanted[x]!=current[x])-(wanted[x]!=moved[x]);
+        if(scroll_changed[y]) {
+            const chtype *moved=shown_rows[y+n];
+            remaining_penalty-=samples;
+            for(int x=(y-first)&3;x<COLS;x+=4)
+                saved+=(wanted[x]!=current[x])-(wanted[x]!=moved[x]);
+        } else {
+            /* This row is already an exact match for the moved source. */
+            for(int x=(y-first)&3;x<COLS;x+=4)
+                saved+=(wanted[x]!=current[x]);
         }
+        /* Clean rows cannot reduce the score. Even if every remaining
+           changed sample loses a cell, the final decision is now known. */
+        if((saved-remaining_penalty)*4>threshold)return true;
     }
     return saved*4>threshold;
 }
@@ -458,11 +477,15 @@ int doupdate(void)
             x68_text_frame_begin();drawing=true;
             if(x68_text_scroll(top,height,n)) {
                 scroll_rows(shown_rows,top,height,n);
-                for(y=destination;y<destination+height-distance;y++)pending_rows[y]=true;
+                for(y=destination;y<destination+height-distance;y++)
+                    pending_rows[y]=scroll_changed[y];
             }
         }
         pending_scroll.count=0;scroll_conflict=false;
         for(y=0;y<LINES;y++)if(pending_rows[y]) {
+#ifdef X68_TEXT_TEST
+          x68_test_compared_rows++;
+#endif
           pending_rows[y]=false;
           chtype *screen=wanted_rows[y],*physical=shown_rows[y];
           if(same_cells(screen,physical,COLS))continue;
@@ -579,6 +602,9 @@ int wredrawln(WINDOW *w,int first,int count)
 {
     int y,x;
     w->dirty=true;
+    /* An explicit repaint can invalidate pixels in either the source or
+       destination of a queued scroll. Reconcile that frame in full. */
+    if(pending_scroll.count)scroll_conflict=true;
     for(y=first;y<w->h && y<first+count;y++) {
         pending_rows[w->y+y]=true;
         if(w!=stdscr)w->touched[y]=true;

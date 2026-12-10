@@ -25,6 +25,7 @@ void x68_test_store(int plane,unsigned long offset,unsigned value,int size)
 }
 extern unsigned x68_test_draws;
 extern unsigned x68_test_staged_rows;
+extern unsigned x68_test_compared_rows;
 static unsigned rom=0x10870318;
 int _iocs_romver(void) {return (int)rom;}
 int _dos_super(int stack)
@@ -208,10 +209,16 @@ static void scroll_checks(unsigned start)
     for(step=0;step<5;step++) {
         unsigned draws=x68_test_draws;
         unsigned staged=x68_test_staged_rows;
+        unsigned compared=x68_test_compared_rows;
         n=shifts[step];hardware=raster_calls;
         memcpy(before,(const void *)x68_test_vram,sizeof(before));
+        if(step==1) {
+            mvwaddch(edit,5,40,'Q');
+            wnoutrefresh(edit); /* Changed source row not yet displayed. */
+        }
         wscrl(edit,n);
         if(step==4) { /* two queued scrolls, edits, and a popup before update */
+            wnoutrefresh(edit);
             WINDOW *popup=newwin(1,8,4,0);assert(popup);
             waddstr(popup,"popup");wnoutrefresh(popup);delwin(popup);
             wscrl(edit,1);
@@ -219,12 +226,19 @@ static void scroll_checks(unsigned start)
         y=n>0?7:0;mvwaddstr(edit,y,0,"\x93\xfa new row");
         mvwaddch(edit,3,30,'Z'|COLOR_PAIR(step+1));
         wnoutrefresh(edit);
+        if(step==2)wredrawln(edit,2,1); /* Explicit repaint after queuing. */
+        if(step==3) {
+            WINDOW *popup=newwin(1,8,4,0);assert(popup);
+            waddstr(popup,"overlay");wnoutrefresh(popup);
+            wnoutrefresh(edit);delwin(popup);
+        }
         if(step==0)assert(x68_test_staged_rows==staged+2);
         assert(!memcmp(before,(const void *)x68_test_vram,sizeof(before)));
         doupdate();
         if(step<2)assert(x68_test_draws-draws<=(unsigned)COLS+2);
+        if(step==0)assert(x68_test_compared_rows-compared<=2);
         /* Small row-aligned origins use IOCS; wrapped/nonaligned ones copy. */
-        if(start==0 || start==0x1fe00)assert(raster_calls==hardware+1);
+        if((start==0 || start==0x1fe00) && step!=2 && step!=4)assert(raster_calls==hardware+1);
         else assert(raster_calls==hardware);
         assert(!supervisor && x68_test_r21==0x3ff);
         memcpy(result,(const void *)x68_test_vram,sizeof(result));

@@ -1,0 +1,2 @@
+PATH=/mingw64/bin:/usr/bin gcc -DX68_TEXT_TEST -O2 -Wall -Wextra -Itests/include -Iport -Ibuild tests/test_vram.c port/text_vram.c port/curses.c port/i18n.c -o test-results/vramcheck.exe
+PASS VRAM 4/8 colors, glyphs, deferred hardware/CPU scroll, margins, overlays, wrap, restoration

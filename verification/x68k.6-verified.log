@@ -1,0 +1,7 @@
+scroll +1: old 890 ms, new 725 ms, reduction 18.54%
+scroll -1: old 900 ms, new 735 ms, reduction 18.33%
+scroll +3: old 1790 ms, new 1635 ms, reduction 8.66%
+app task 1: old 3815 ms, new 3815 ms, reduction 0.00%
+app task 2: old 6975 ms, new 6475 ms, reduction 7.17%
+PASS 12 native sessions, all repaint checks, 8 saved-file oracles and console restoration
+nano.x SHA256 b591e1584e80f4b65638cd5e76b4e346f536660f8a1d6b9cff7c3e2c1baade62
