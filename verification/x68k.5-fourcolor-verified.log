@@ -1,0 +1,11 @@
+initialize: 8 colors 230 ms, 4 colors 225 ms, reduction 2.17%
+full redraw: 8 colors 2025 ms, 4 colors 1805 ms, reduction 10.86%
+single cell: 8 colors 510 ms, 4 colors 515 ms, reduction -0.98%
+shutdown: 8 colors 180 ms, 4 colors 180 ms, reduction 0.00%
+scroll +1: 8 colors 1020 ms, 4 colors 895 ms, reduction 12.25%
+scroll -1: 8 colors 1040 ms, 4 colors 900 ms, reduction 13.46%
+scroll +3: 8 colors 1980 ms, 4 colors 1790 ms, reduction 9.60%
+app task 3: 8 colors 3885 ms, 4 colors 3805 ms, reduction 2.06%
+app task 4: 8 colors 7380 ms, 4 colors 6980 ms, reduction 5.42%
+PASS 20 native sessions, all pixels/repaint checks, 8 complete saved files and console restoration
+nano.x SHA256 b24fc759073a8e8d93cd3c359d97134e075bbd0a2f20917c071e87a81385167a

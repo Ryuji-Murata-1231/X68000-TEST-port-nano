@@ -36,7 +36,7 @@
     "archive_sha256": "386dcaea92ac696cce8afbae535851ac015772d455aa1985647b87e0134fe066"
   },
   "binaries": {
-    "nano.x": "74578fe90cf5708257c8bb729d37a2ef4325818c7dde3a67edc6bc2cb1300b17",
+    "nano.x": "b24fc759073a8e8d93cd3c359d97134e075bbd0a2f20917c071e87a81385167a",
     "tools/run68.exe": "250ca0cccc8c2be184526ca2fa6b3d358dd77fff5ff24a2d0d7034dbf41adeb4"
   },
   "syntax_fast": {

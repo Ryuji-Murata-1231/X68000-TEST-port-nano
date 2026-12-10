@@ -1,0 +1,6 @@
+ROMVER=10870507, origin=00000000, geometry=96x31
+font 0041: 8x16
+font 00a6: 8x16
+font 93fa: 16x16
+font 967b: 16x16
+PASS native VRAM: 4 glyphs x 64 color pairs; palette/CRTC/key restoration; errors=0

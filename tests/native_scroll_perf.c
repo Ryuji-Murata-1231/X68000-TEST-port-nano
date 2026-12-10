@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 static unsigned char original[4][131072],rendered[4][131072];
 static unsigned long ticks(void)
@@ -37,6 +38,8 @@ int main(int argc,char **argv)
     unsigned long origin,start;
     unsigned short r21;
     int i,n,y,p,errors=0,stack;
+    const char *mode=getenv("NANO_COLORS");
+    int used_planes=mode && !strcmp(mode,"4")?2:3;
     if(argc!=2 || !(log=fopen(argv[1],"w")))return 2;
     if(!initscr())return 2;
     curs_set(0);w=newwin(26,COLS,1,0);if(!w)return 2;
@@ -81,7 +84,7 @@ int main(int argc,char **argv)
         if(stack>=0)_dos_super(stack);
         for(p=0;p<4;p++)for(n=0;n<131072;n++) {
             unsigned relative=(n-origin)&0x1ffff;
-            if((p==3 || relative/128<16 || relative/128>=432 || relative%128>=(unsigned)COLS)
+            if((p>=used_planes || relative/128<16 || relative/128>=432 || relative%128>=(unsigned)COLS)
                && rendered[p][n]!=original[p][n])errors++;
         }
         if((unsigned short)_iocs_b_wpeek((void *)0xe8002a)!=r21)errors++;

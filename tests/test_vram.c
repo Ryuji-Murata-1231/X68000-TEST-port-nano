@@ -5,6 +5,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 volatile unsigned char x68_test_vram[4][131072];
 volatile unsigned short x68_test_r21=0x3ff;
@@ -12,6 +13,16 @@ static unsigned short palette[16],original[16];
 static unsigned origin=0x1ff80;
 static int supervisor,palette_writes,font_reads,cursor_x,cursor_y,frames;
 static int raster_calls;
+static unsigned stores;
+void x68_test_store(int plane,unsigned long offset,unsigned value,int size)
+{
+    assert(supervisor && !(x68_test_r21&0x200));
+    assert(size==1 || value==0);
+    stores++;
+    for(int p=0;p<4;p++)
+        if((x68_test_r21&0x100)?(x68_test_r21&(0x10<<p)):(p==plane))
+            for(int i=0;i<size;i++)x68_test_vram[p][offset+i]=(unsigned char)value;
+}
 extern unsigned x68_test_draws;
 extern unsigned x68_test_staged_rows;
 static unsigned rom=0x10870318;
@@ -34,13 +45,13 @@ void _iocs_txrascpy(int packed,int count,int mode)
 {
     int source=(packed>>8)&255,destination=packed&255;
     int direction=(mode&0xff00)?-1:1,p;
-    assert(supervisor && (mode&255)==7);raster_calls++;
+    assert(supervisor && ((mode&255)==7 || (mode&255)==3));raster_calls++;
     while(count--) {
-        for(p=0;p<3;p++)memcpy((void *)(x68_test_vram[p]+destination*512),
+        for(p=0;p<4;p++)if(mode&(1<<p))memcpy((void *)(x68_test_vram[p]+destination*512),
                               (const void *)(x68_test_vram[p]+source*512),512);
         source+=direction;destination+=direction;
     }
-    x68_test_r21=7; /* IOCS may leave the plane-selection register changed. */
+    x68_test_r21=mode&15; /* IOCS may leave plane selection changed. */
 }
 int _iocs_b_locate(int x,int y) {assert(!supervisor);cursor_x=x;cursor_y=y;return 0;}
 int _iocs_fntget(int size,int code,struct iocs_fntbuf *font)
@@ -77,6 +88,63 @@ static void check_color(int fg,int bg)
     assert(palette[pixel(0,0)]==rgb[fg]);
     assert(palette[pixel(1,0)]==rgb[bg]);
     assert(palette[pixel(7,15)]==rgb[fg]);
+}
+
+static void four_color_checks(void)
+{
+    static unsigned char before[4][131072];
+    static const unsigned map[8]={0,2,1,2,1,3,1,3};
+    static const unsigned starts[]={0,0x1ffff};
+    putenv("NANO_COLORS=4");
+    for(unsigned trial=0;trial<2;trial++) {
+        origin=starts[trial];
+        assert(x68_text_begin(96,8));
+        memset((void *)x68_test_vram[2],0x5a,131072);
+        memset((void *)x68_test_vram[3],0xa5,131072);
+        x68_text_frame_begin();
+        for(unsigned fg=0;fg<8;fg++)for(unsigned bg=0;bg<8;bg++)
+            for(int bold=0;bold<2;bold++) {
+                unsigned fore=map[fg],back=map[bg];
+                if(fg!=bg && fore==back)fore=back==3?0:3;
+                x68_text_draw(0,0,'A',fg,bg,bold);
+                for(int y=0;y<16;y++)for(int x=0;x<8;x++) {
+                    unsigned ink=((bold?0xc1:0x81)&(128>>x))!=0;
+                    /* Test plane 2/3 retention independently of low colors. */
+                    unsigned low=pixel(x,y)&3;
+                    assert(low==(ink?fore:back));
+                }
+            }
+        x68_text_frame_end(0,0,false);
+        for(int x=0;x<131072;x++) {
+            assert(x68_test_vram[2][x]==0x5a);
+            assert(x68_test_vram[3][x]==0xa5);
+        }
+        for(int n=-1;n<=1;n+=2) {
+            for(int p=0;p<2;p++)for(int x=0;x<131072;x++)
+                x68_test_vram[p][x]=(x/128+p*23)&255;
+            memcpy(before,(const void *)x68_test_vram,sizeof(before));
+            x68_text_frame_begin();
+            assert(x68_text_scroll(1,6,n));
+            x68_text_frame_end(0,0,false);
+            for(int p=0;p<4;p++)for(unsigned x=0;x<131072;x++) {
+                unsigned relative=(x-origin)&0x1ffff;
+                int row=relative/2048;
+                bool moved=p<2 && (n>0?(row>=1 && row<6):(row>=2 && row<7))
+                           && relative%128<96;
+                unsigned from=moved?(x+n*2048)&0x1ffff:x;
+                assert(x68_test_vram[p][x]==before[p][from]);
+            }
+        }
+        x68_text_end();
+        assert(!memcmp(palette,original,sizeof(palette)));
+    }
+    putenv("NANO_COLORS=8");
+    assert(x68_text_begin(96,8));
+    x68_text_frame_begin();
+    x68_text_draw(0,0,'A',COLOR_RED,COLOR_BLACK,false);
+    x68_text_frame_end(0,0,false);
+    assert(pixel(0,0)==4);
+    x68_text_end();
 }
 
 static void backend_scroll_widths(void)
@@ -227,18 +295,37 @@ int main(void)
 {
     WINDOW *edit;
     int i,fg,bg,before;
+    putenv("NANO_COLORS=8");
     for(i=0;i<16;i++)original[i]=palette[i]=0x1111*i;
     memset((void *)x68_test_vram,0xa5,sizeof(x68_test_vram));
     rom=(unsigned)-113;assert(!x68_text_begin(96,31));assert(!palette_writes);
     rom=0x10870318;assert(x68_text_available());assert(x68_text_begin(96,31));
+    assert(stores==96*496/4);
     assert(!supervisor && x68_test_r21==0x3ff);
     /* The reserved last row and all bytes outside the editor stay untouched. */
     assert(x68_test_vram[2][(origin+496*128)&0x1ffff]==0xa5);
     assert(x68_test_vram[0][(origin+96)&0x1ffff]==0xa5);
     assert(x68_text_begin(96,31));assert(palette_writes==8);
     x68_text_frame_begin();assert(supervisor && x68_test_r21==0xff);
+    unsigned writes=stores;
+    x68_text_draw(2,0,'A',COLOR_WHITE,COLOR_BLACK,false);
+    assert(stores-writes==32);
+    writes=stores;
+    x68_text_draw(2,0,'A',COLOR_MAGENTA,COLOR_BLACK,false);
+    assert(stores-writes==16);
     for(fg=0;fg<8;fg++)for(bg=0;bg<8;bg++) {
         x68_text_draw(0,0,'A',fg,bg,false);check_color(fg,bg);
+        static const unsigned short rgb[8]={0,0x07c0,0xf800,0xffc0,0x003e,0x07fe,0xf83e,0xfffe};
+        for(int bold=0;bold<2;bold++) {
+            x68_text_draw(0,0,'A',fg,bg,bold);
+            x68_text_draw(2,0,'A',fg,bg,bold);
+            for(int y=0;y<16;y++)for(int x=0;x<8;x++) {
+                bool ink=((bold?0xc1:0x81)&(128>>x))!=0;
+                assert(palette[pixel(x,y)]==rgb[ink?fg:bg]);
+                assert(palette[pixel(x,y+32)]==rgb[ink?fg:bg]);
+            }
+            assert(x68_test_r21==0xff);
+        }
     }
     assert(font_reads==1); /* cache */
     x68_text_draw(0,1,0x93fa,COLOR_RED,COLOR_BLUE,false);
@@ -305,6 +392,7 @@ int main(void)
         }
         x68_text_end();assert(!memcmp(palette,original,sizeof(palette)));
     }
-    puts("\nPASS VRAM colors, glyphs, deferred hardware/CPU scroll, margins, overlays, wrap, restoration");
+    four_color_checks();
+    puts("\nPASS VRAM 4/8 colors, glyphs, deferred hardware/CPU scroll, margins, overlays, wrap, restoration");
     return 0;
 }

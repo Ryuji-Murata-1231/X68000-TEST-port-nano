@@ -1,0 +1,7 @@
+initialize: 230 ms / 1 operations
+full redraw: 2020 ms / 2 operations
+cursor only: 130 ms / 100 operations
+single cell: 510 ms / 100 operations
+unchanged update: 60 ms / 100 operations
+buffer writes: 2470 ms / 12800 operations
+shutdown: 180 ms / 1 operations

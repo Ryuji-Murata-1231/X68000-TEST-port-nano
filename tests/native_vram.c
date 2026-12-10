@@ -72,7 +72,14 @@ int main(int argc,char **argv)
                 x68_text_draw(0,1,codes[k],fg,bg,false);
                 for(y=0;y<16;y++)for(x=0;x<width*8;x++) {
                     int set=(font.buffer[y*width+x/8]&(128>>(x&7)))!=0;
-                    if(actual[pixel(origin,8+x,y)]!=rgb[set?fg:bg])errors++;
+                    int fore=fg,back=bg;
+                    const char *mode=getenv("NANO_COLORS");
+                    if(mode && !strcmp(mode,"4")) {
+                        static const int mapped[8]={0,3,6,3,6,7,6,7};
+                        fore=mapped[fg];back=mapped[bg];
+                        if(fg!=bg && fore==back)fore=back==7?0:7;
+                    }
+                    if(actual[pixel(origin,8+x,y)]!=rgb[set?fore:back])errors++;
                 }
             }
             x68_text_frame_end(0,0,false);

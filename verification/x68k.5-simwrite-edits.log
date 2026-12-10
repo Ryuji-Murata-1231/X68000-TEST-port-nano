@@ -1,0 +1,12 @@
+m68k-xelf-gcc -m68000 -O2 -g -Wall -Wextra -o test-results/nano-reference.x build/browser.o build/chars.o build/color.o build/cut.o build/files.o build/global.o build/help.o build/history.o build/move.o build/nano.o build/prompt.o build/rcfile.o build/search.o build/text.o build/utils.o build/winio.o build/curses.o build/text_vram.o build/compat.o build/i18n.o build/lockname.o build/posix-regcomp.o build/posix-regexec.o build/posix-regerror.o build/posix-regfree.o build/posix-glob.o test-results/syntax-reference.o
+python3 tests/test_syntax_edits.py "/e/X68_DEV/projects/nano/test-results/nano-reference.x"
+PASS syntax edit display/data add-comment
+PASS syntax edit display/data cut-comment-undo-redo
+PASS syntax edit display/data preprocessor
+PASS syntax edit display/data keywords
+PASS syntax edit display/data cp932
+PASS syntax edit display/data horizontal
+PASS syntax edit display/data softwrap
+PASS syntax edit display/data custom-icolor
+PASS syntax edit display/data custom-word-pair
+PASS syntax edit display/data extended
